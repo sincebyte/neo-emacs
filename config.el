@@ -40,6 +40,26 @@
         (add-to-list 'default-frame-alist '(fullscreen . maximized))))))
 (add-hook 'window-setup-hook #'my/apply-window-geometry)
 (setq ns-use-proxy-icon nil)           ; 禁用代理图标
+;; 139.9.4.83 是华为云上的测试服务器，只能从本机直连。
+;; 本机的 http_proxy 指向 WWSS 的 Privoxy(127.0.0.1:10887)，Privoxy 会把非内网目标
+;; 转给 WWSS 的 SOCKS 隧道，而隧道到该 IP 连不通；Privoxy 拿不到上游数据后想返回
+;; no-server-data 错误页，模板文件又缺失，于是变成 500 Internal Privoxy Error。
+;; 把该 IP 加进 no_proxy，让 Emacs 和子进程(curl 等)都直连。
+(with-eval-after-load 'url
+  ;; url-setup 会把 no_proxy 环境变量转成正则；没跑过的话先跑一次，
+  ;; 否则下面只 push 一项会丢掉 localhost/内网等已有的直连规则。
+  (unless url-setup-done (url-do-setup))
+  (let* ((ip "139.9.4.83")
+         (host-re (regexp-quote ip))
+         (no-proxy (cdr-safe (assoc "no_proxy" url-proxy-services))))
+    (unless (and no-proxy (string-match-p (regexp-quote host-re) no-proxy))
+      (if no-proxy
+          (setcdr (assoc "no_proxy" url-proxy-services)
+                  (concat no-proxy "\\|" host-re))
+        (push (cons "no_proxy" host-re) url-proxy-services)))
+    (let ((env (or (getenv "no_proxy") "")))
+      (unless (string-match-p host-re env)
+        (setenv "no_proxy" (concat env (if (string= env "") "" ",") ip))))))
 (setq frame-title-format '("")         ; 清空标题格式
       icon-title-format '(""))         ; 最小化时同样清空
 ;; full screen

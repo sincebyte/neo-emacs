@@ -1,4 +1,5 @@
 #+title: redact — 屏幕遮挡密码 / 密钥 / 手机号
+#+SETUPFILE: ~/.doom.d/org-classic-head.setup
 
 录屏时避免把敏感明文留在画面上。只改显示层，buffer 内容和磁盘文件都不变。
 
@@ -26,6 +27,8 @@
 10. PEM 私钥块（=-----BEGIN ... PRIVATE KEY-----=），逐行遮挡
 11. 敏感词表 =redact-words=：人名、公司名、项目名等无法用正则识别的词
 12. Org 表格里表头是 =账密=、=密码=、=Password= 等列名的整列（见「Org 表格列」）
+13. minibuffer 输入内容和 vertico / consult 等补全弹框里的候选
+    （见「minibuffer 与补全弹框」）
 
 默认不处理：用户名、邮箱。末位是数字的 18 位身份证号会被雪花 ID 规则遮掉，
 19 位银联卡号同样；不需要时用 =redact-mask-snowflake-ids= 关掉。
@@ -151,6 +154,40 @@ buffer 在编辑过程中增长到超过上限时，=post-command-hook= 会主�
 星号（中文算 2 列），所以竖线仍然对齐，不会因为遮了密码或地址就整张表
 错位；代价是表格里被遮内容的长度在屏幕上可见。表格外仍然固定 6 个星号。
 
+**minibuffer 与补全弹框**
+
+minibuffer 也要遮挡，但和普通 buffer 走两条路径：
+
+1. *minibuffer 输入本身*：进入 minibuffer 时自动启用 =redact-mode=，
+   内置正则和 =redact-words= 照常生效，输入框里的密码、手机号、敏感词
+   直接显示成星号。注意 minibuffer 的 buffer 名以空格开头，
+   Emacs 的 =font-lock-mode= 在这种 buffer 里会强制保持 =nil=，所以
+   输入框不走 font-lock，而是每次命令后手动加 =display= 文本属性；
+2. *补全弹框的候选列表*：vertico / icomplete / consult 把候选列表放进
+   overlay 的 =before-string= / =after-string=，那是“显示字符串”而不是
+   buffer 文本，font-lock 看不到。这里在 minibuffer 的
+   =post-command-hook= 里重扫一遍显示串，把命中的词替换成等宽星号
+   （中文按 2 列），所以多列候选的排版不会错位。=*Completions*= 弹窗是
+   普通 buffer，走普通规则。
+
+| 变量 | 默认 | 作用 |
+|---|---|---|
+| =redact-mask-minibuffer= | =t= | 是否在 minibuffer / 补全弹框里遮挡 |
+| =redact-minibuffer-max-size= | =100000= | 显示串超过该字符数不扫（兜底） |
+
+minibuffer 里只跑内置正则和 =redact-words=，不起 gitleaks 进程：内容短、
+每次按键都会变，起进程没有意义。
+
+输入框里的词也会被遮挡，搜索时看不到自己输的敏感词。如果更在意可读性，
+可以把整个 minibuffer 遮挡关掉（代价是候选列表也不再过滤）：
+
+#+begin_src emacs-lisp
+(setq redact-mask-minibuffer nil)
+#+end_src
+
+childframe 类补全（如 corfu 的 popup）不在 minibuffer 中，由普通 buffer
+规则处理。
+
 **实现要点**
 
 - =font-lock= + =display= 文本属性（内置正则）+ overlay（gitleaks 结果）：
@@ -189,11 +226,18 @@ buffer 在编辑过程中增长到超过上限时，=post-command-hook= 会主�
   行宽就成倍膨胀（=a.minexiot.com= 会渲染成 25+8+25 个星号）。实现上文本
   属性之间用 =redact--text-run-bounds= 合并，文本属性与遮挡 overlay 相交时
   直接跳过（overlay 的 =display= 本来就更优先）。
+- minibuffer 的输入框手动加 =display= 文本属性（minibuffer 里
+  =font-lock-mode= 永远是 =nil=，见上），候选弹框是 overlay 显示串，另由
+  =redact--mask-string-value= 扫描后替换成等宽星号。=post-command-hook=
+  用 depth =90=（数字越大越靠后），排在 =vertico--exhibit=（depth 0）
+  之后，拿到的是本轮刚刷新过的候选串；关闭遮挡时把原串恢复回去。
+- minibuffer 和补全弹框只应用内置正则和 =redact-words=，不跑 gitleaks。
 
 **已知限制**
 
 - 只影响屏幕：=kill-ring=、=save-buffer=、=buffer-substring= 拿到的仍是原文。
-- =isearch= / =swiper= / =consult-line= / =occur= 会重新显示原文。
+- =isearch= 在 echo area 里的匹配提示不是 minibuffer，不会被遮挡；
+  =occur= / =consult-line= 的预览 buffer 是普通 buffer，会正常遮挡。
 - =vterm= 暂不接入（它自己维护缓冲区渲染）。
 - 大文件超过 =font-lock-maximum-size=（当前配置 500KB）时 font-lock 不工作，
   内置正则的规则不会生效；gitleaks 另有 =redact-gitleaks-max-size= 限制。
@@ -203,6 +247,8 @@ buffer 在编辑过程中增长到超过上限时，=post-command-hook= 会主�
 - gitleaks 扫描期间写一个临时文件（=temporary-file-directory= 下，权限 0600），
   进程结束立即删除；Emacs 异常退出时由 =kill-emacs-hook= 兜底清理。
 - 内容变化后，新密钥最多要等 =redact-gitleaks-idle-delay= 才被遮住。
+- 嫌 minibuffer 输入框被遮住、看不到自己输的搜索词时，把
+  =redact-mask-minibuffer= 设为 =nil=；注意候选列表也会一起停掉过滤。
 - 表格列优先按表头识别；表头不在 =redact-table-columns= 里时退回
   =用户名/密码= 形态推断。=release/v2024.10.1= 这类「单词/版本号」列
   可能被误遮，给表格加表头可以精确指定列。

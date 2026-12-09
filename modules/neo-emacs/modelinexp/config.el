@@ -17,6 +17,17 @@
  doom-modeline-continuous-word-count-modes  '(java-mode)
  doom-modeline-enable-word-count            t  )
 
+;; doom-modeline 4.3.x 删除了 `doom-modeline-icon-displayable-p'（上游把它
+;; 内联成对 `doom-modeline-icon' 的判断，见 seagle0128/doom-modeline@6402473）。
+;; 本文件里的 `my-filename'、`my-git-branch'、`my-time' 仍在调用它，包一升级
+;; 就会 void-function，整段渲染失败——modeline 上直接看不到这些定制段。
+;; 这里按旧版语义补一个兼容定义；上游若又提供同名函数则不再覆盖。
+(after! doom-modeline
+  (unless (fboundp 'doom-modeline-icon-displayable-p)
+    (defun doom-modeline-icon-displayable-p ()
+      "Return non-nil if icons are displayable."
+      (and doom-modeline-icon (featurep 'nerd-icons)))))
+
 ;; doom-modeline 和 eglot (Emacs 29+) 各自都会向 mode-line-misc-info 注册
 ;; eglot--managed-mode 条目，形成重复。移除全部，后续 eglot 会自行添加。
 ;; 同时覆盖 doom-modeline-override-eglot 使其只移除不添加，防止变量监视器

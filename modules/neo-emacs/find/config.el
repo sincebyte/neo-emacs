@@ -26,6 +26,27 @@
 ;; (add-hook 'dirvish-find-entry-hook
 ;;           (lambda (&rest _) (setq-local truncate-lines t)))
 
+;; Homebrew 把 openexr 升到 3.5.x 后，vips 仍链接旧的
+;; /opt/homebrew/opt/openexr/lib/libOpenEXR-3_4.33.dylib，vipsthumbnail 一启动
+;; 就被 dyld 杀掉，dirvish 的图片预览因此生成不出缩略图（预览窗格空白）。
+;; 改用已经能正常工作的 ImageMagick 生成同规格的缓存图。等 vips 修好后可以删掉。
+(after! dirvish-widgets
+  (dirvish-define-preview image (file ext preview-window)
+    "Preview image files with ImageMagick."
+    :require (dirvish-magick-program)
+    (when (member ext dirvish-image-exts)
+      (let* ((w (dirvish-media--img-size preview-window))
+             (h (dirvish-media--img-size preview-window 'height))
+             (cache (dirvish--img-thumb-name file w ".jpg")))
+        (cond
+         ((file-exists-p cache)
+          `(img . ,(create-image cache nil nil :max-width w :max-height h)))
+         ((member ext '("ico" "svg"))
+          `(img . ,(create-image file nil nil :max-width w :max-height h)))
+         (t `(cache . (,dirvish-magick-program
+                       ,file "-resize" ,(format "%sx" w)
+                       "-quality" "85" ,cache))))))))
+
 (map! :after dired
       :map dired-mode-map
       :n "J" nil
@@ -66,6 +87,9 @@
       :ne "J" #'+workspace/switch-left)
 
 (setq bookmark-default-file "~/org/org-roam/bookmarks")
+;; 书签文件被外部修改（手动编辑后保存）后，下一次使用书签时静默重新加载，
+;; 不再弹框询问是否 Reload（`bookmark-watch-bookmark-file' 默认 t 会询问）。
+(setq bookmark-watch-bookmark-file 'silent)
 (setq consult-ripgrep-default-directory (projectile-project-root))
 
 ;; (defun my-project-root-from-git-rev-parse (_dir)

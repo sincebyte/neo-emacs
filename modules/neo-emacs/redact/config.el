@@ -16,6 +16,12 @@
 ;;   3. 域名、中国大陆手机号
 ;;   4. 敏感词表 `redact-words'：人名、公司名等无法用正则识别的词
 ;;
+;; 遮挡范围：
+;;   - 普通 buffer：font-lock 文本属性 + PEM / Org 表格 / gitleaks 的 overlay
+;;   - minibuffer：输入内容手动加 `display' 文本属性（minibuffer 里
+;;     `font-lock-mode' 不可用）；vertico / consult / icomplete 放在
+;;     overlay 显示串里的候选列表另外扫一遍（见“minibuffer 与补全弹框”一节）
+;;
 ;; 不识别：邮箱、身份证、银行卡、IP 地址。需要时把词加进 `redact-words'。
 
 ;;; Code:
@@ -27,6 +33,7 @@
 ;; `redact--fontify-window' 在 `define-minor-mode' 之前定义，先声明变量，
 ;; 避免字节编译时把它当成自由变量。
 (defvar redact-mode)
+(defvar global-redact-mode)
 
 (defgroup redact nil
   "在屏幕上遮挡敏感信息。"
@@ -119,6 +126,24 @@ IPv6 不在处理范围内。"
   :set (lambda (sym val)
          (set-default sym val)
          (redact--refresh-buffers)))
+
+(defcustom redact-mask-minibuffer t
+  "是否在 minibuffer 和补全弹框里遮挡敏感内容。
+覆盖 `completing-read' 的输入内容，以及 vertico / icomplete / consult
+放在 overlay 显示串（`before-string' / `after-string'）里的候选列表；
+`*Completions*' 弹窗是普通 buffer，始终按正常规则处理。
+
+minibuffer 内容短、变化频繁，只应用内置正则和 `redact-words'，不跑
+gitleaks。输入框里的词也会被遮挡，觉得碍眼时设为 nil。
+
+注意：在 childframe 里自行绘制的补全 UI（如 corfu 的 popup）不在
+minibuffer 中，由普通 buffer 规则处理。"
+  :type 'boolean
+  :group 'redact
+  :set (lambda (sym val)
+         (set-default sym val)
+         (when (fboundp 'redact--sync-minibuffer)
+           (redact--sync-minibuffer))))
 
 (defvar redact--words-cache nil
   "`redact-words' 的正则缓存，形如 (WORDS . REGEXP)。")
@@ -1486,31 +1511,41 @@ Emacs 对含 NUL 字节的文件会把 `buffer-file-coding-system' 设成
     ;; font-lock 自己会保护 modified 状态，但启动/重排是同步执行的，
     ;; 这里再包一层，确保任何路径都不会把 clean 的 buffer 变成 modified。
     (with-silent-modifications
-      (setq redact--enabled t)
-      (setq redact--saved-managed-props font-lock-extra-managed-props)
-      (setq-local font-lock-extra-managed-props
-                  (delete-dups
-                   (append '(display help-echo redact)
-                           (ensure-list font-lock-extra-managed-props))))
-      ;; 先移除再添加，避免 major mode 切换后重复启用时累积同一批规则。
-      (redact--install-keywords)
-      (unless font-lock-mode
-        (font-lock-mode 1))
-      (font-lock-flush)
-      (add-hook 'after-change-functions #'redact--pem-after-change nil t)
-      (redact--refresh-pem)
-      (add-hook 'after-change-functions #'redact--gitleaks-after-change nil t)
-      (add-hook 'kill-buffer-hook #'redact--gitleaks-stop nil t)
-      (add-hook 'after-change-functions #'redact--table-after-change nil t)
-      (add-hook 'kill-buffer-hook #'redact--table-stop nil t)
-      (redact--table-refresh)
-      ;; 关键：不等 redisplay 的 jit-lock，启用时同步 fontify。
-      ;; 否则 buffer 第一次显示时可能先画出明文，下一帧才变成星号。
-      (redact--ensure-fontified)
-      ;; gitleaks 是异步的，这里只发起扫描，不阻塞打开文件：
-      ;; session 恢复时一次打开几十个 buffer，逐个等待会把启动拖慢几十秒。
-      ;; 真正显示到窗口时由 `redact--window-buffer-changed' 短暂等一下。
-      (redact--gitleaks-start))))
+      (let ((in-minibuffer (minibufferp)))
+        (setq redact--enabled t)
+        (setq redact--saved-managed-props font-lock-extra-managed-props)
+        (setq-local font-lock-extra-managed-props
+                    (delete-dups
+                     (append '(display help-echo redact)
+                             (ensure-list font-lock-extra-managed-props))))
+        ;; 先移除再添加，避免 major mode 切换后重复启用时累积同一批规则。
+        (redact--install-keywords)
+        ;; font-lock 在 minibuffer 里开不起来（buffer 名以空格开头，
+        ;; `font-lock-mode' 会强制保持 nil），输入框改由
+        ;; `redact--minibuffer-mask-input' 手动加 `display' 属性。
+        (unless in-minibuffer
+          (unless font-lock-mode
+            (font-lock-mode 1))
+          (font-lock-flush))
+        ;; minibuffer 里没有 PEM 块、Org 表格，也不跑 gitleaks 进程，
+        ;; 只留下正则规则；输入和候选列表另外由
+        ;; `redact--minibuffer-post-command' 处理。
+        (unless in-minibuffer
+          (add-hook 'after-change-functions #'redact--pem-after-change nil t)
+          (redact--refresh-pem)
+          (add-hook 'after-change-functions #'redact--gitleaks-after-change nil t)
+          (add-hook 'kill-buffer-hook #'redact--gitleaks-stop nil t)
+          (add-hook 'after-change-functions #'redact--table-after-change nil t)
+          (add-hook 'kill-buffer-hook #'redact--table-stop nil t)
+          (redact--table-refresh))
+        ;; 关键：不等 redisplay 的 jit-lock，启用时同步 fontify。
+        ;; 否则 buffer 第一次显示时可能先画出明文，下一帧才变成星号。
+        (redact--ensure-fontified)
+        ;; gitleaks 是异步的，这里只发起扫描，不阻塞打开文件：
+        ;; session 恢复时一次打开几十个 buffer，逐个等待会把启动拖慢几十秒。
+        ;; 真正显示到窗口时由 `redact--window-buffer-changed' 短暂等一下。
+        (unless in-minibuffer
+          (redact--gitleaks-start))))))
 
 (defun redact--disable ()
   (when redact--enabled
@@ -1529,6 +1564,186 @@ Emacs 对含 NUL 字节的文件会把 `buffer-file-coding-system' 设成
       (redact--strip-masks (point-min) (point-max))
       (when font-lock-mode
         (font-lock-flush)))))
+
+;;; minibuffer 与补全弹框
+;;
+;; minibuffer 和普通 buffer 的显示方式不同：
+;; - 用户输入的内容在 minibuffer buffer 里，但 minibuffer 的 buffer 名以
+;;   空格开头，`font-lock-mode' 会被强制关掉，所以输入框直接加 `display'
+;;   文本属性；
+;; - vertico / icomplete / consult 把候选列表放进 overlay 的
+;;   `before-string' / `after-string'，这是“显示字符串”而不是 buffer 文本，
+;;   font-lock 根本看不到，必须单独扫一遍并替换成等宽星号
+;;   （中文按两列算，否则 vertico 的多列候选会错位）。
+
+(defcustom redact-minibuffer-max-size 100000
+  "minibuffer overlay 显示串超过该字符数时不做遮挡。
+vertico 默认只渲染可见的十几行候选，正常远低于该值；这是对超大列表的兜底。"
+  :type 'integer
+  :group 'redact)
+
+(defun redact--matcher-group (keyword)
+  "从 `redact--font-lock-keywords' 的 KEYWORD 里取出要遮挡的 group 号。
+形如 `(matcher (1 (progn ...)))' 时返回 1；直接 `(matcher 0 ...)' 时返回 0。"
+  (let ((spec (cadr keyword)))
+    (if (consp spec) (car spec) 0)))
+
+(defun redact--string-ranges ()
+  "在当前 buffer 中跑一遍所有 matcher，返回遮挡区间 ((BEG . END) ...)。
+等价于 font-lock 的处理，但不依赖 `font-lock-mode'：临时 buffer 里
+`font-lock-fontify-keywords-region' 需要先完成 font-lock 初始化，绕开更简单。"
+  (let (ranges)
+    (dolist (keyword redact--font-lock-keywords)
+      (let ((matcher (car keyword))
+            (group (redact--matcher-group keyword)))
+        (save-excursion
+          (goto-char (point-min))
+          (while (condition-case nil (funcall matcher (point-max)) (error nil))
+            (let ((beg (match-beginning group))
+                  (end (match-end group)))
+              (when (and beg end (> end beg))
+                (push (cons beg end) ranges)))))))
+    ranges))
+
+(defun redact--merge-ranges (ranges)
+  "把 RANGES 按起点排序并合并重叠/相邻的区间。"
+  (let (merged)
+    (dolist (range (sort ranges (lambda (a b) (< (car a) (car b)))))
+      (if (and merged (<= (car range) (cdr (car merged))))
+          (setcdr (car merged) (max (cdr (car merged)) (cdr range)))
+        (push (cons (car range) (cdr range)) merged)))
+    (nreverse merged)))
+
+(defun redact--mask-string-value (string)
+  "返回 STRING 里敏感内容被等宽星号替换后的新字符串。
+跑一遍内置正则和 `redact-words'，星号按 `string-width' 生成（中文占两列），
+保证 vertico 的多列候选不错位。gitleaks 是异步外部进程，minibuffer 里不跑。"
+  (if (or (string-empty-p string)
+          (> (length string) redact-minibuffer-max-size))
+      string
+    (with-temp-buffer
+      (insert string)
+      (let ((pos (point-min))
+            (end (point-max))
+            parts)
+        (dolist (range (redact--merge-ranges (redact--string-ranges)))
+          (let ((beg (car range))
+                (stop (cdr range)))
+            (when (> beg pos)
+              (push (buffer-substring pos beg) parts))
+            (push (propertize
+                   (make-string
+                    (max 1 (string-width
+                            (buffer-substring-no-properties beg stop)))
+                    ?*)
+                   'face (let ((orig (get-text-property beg 'face)))
+                           ;; 保留候选行原有的高亮（vertico-current 等），
+                           ;; 只把遮挡 face 追加在后面。
+                           (if orig
+                               (append (ensure-list orig) '(redact-mask-face))
+                             'redact-mask-face))
+                   'help-echo "已遮挡")
+                  parts)
+            (setq pos stop)))
+        (when (< pos end)
+          (push (buffer-substring pos end) parts))
+        (apply #'concat (nreverse parts))))))
+
+(defun redact--minibuffer-overlays ()
+  "返回 minibuffer 里可能与显示串有关的 overlay（去重）。
+vertico 的候选 overlay 是零长度、位于 `point-max' 的，`overlays-in'
+有时漏掉，所以端点再各查一次。"
+  (delete-dups
+   (append (overlays-in (point-min) (point-max))
+           (overlays-at (point-min))
+           (overlays-at (point-max)))))
+
+(defun redact--minibuffer-original-key (prop)
+  "PROP（`before-string' / `after-string'）对应保存原串的 overlay 属性名。"
+  (intern (concat "redact-original-" (symbol-name prop))))
+
+(defun redact--minibuffer-mask-overlays ()
+  "把 minibuffer 中 overlay 显示串里的敏感内容遮掉。
+vertico / icomplete / consult 把候选列表放在 overlay 的 `before-string'
+或 `after-string' 里，这不是 buffer 文本，font-lock 管不到。"
+  (dolist (ov (redact--minibuffer-overlays))
+    (unless (redact--overlay-mask-p ov)
+      (dolist (prop '(before-string after-string))
+        (let ((str (overlay-get ov prop)))
+          (when (and (stringp str)
+                     (not (equal str (overlay-get ov 'redact-string))))
+            (let ((masked (redact--mask-string-value str)))
+              (if (equal masked str)
+                  ;; 没有敏感内容，记录一下避免下轮重复扫描同一个字符串。
+                  (overlay-put ov 'redact-string str)
+                ;; 保存原串，关闭遮挡时恢复。
+                (overlay-put ov (redact--minibuffer-original-key prop) str)
+                (overlay-put ov prop masked)
+                (overlay-put ov 'redact-string masked)))))))))
+
+(defun redact--minibuffer-restore-overlays ()
+  "把 `redact--minibuffer-mask-overlays' 改过的显示串恢复原样。"
+  (dolist (ov (redact--minibuffer-overlays))
+    (dolist (prop '(before-string after-string))
+      (let ((key (redact--minibuffer-original-key prop)))
+        (when (overlay-get ov key)
+          (overlay-put ov prop (overlay-get ov key))
+          (overlay-put ov key nil)
+          (overlay-put ov 'redact-string nil))))))
+
+(defun redact--minibuffer-mask-input ()
+  "直接给 minibuffer 输入部分加遮挡属性，不依赖 font-lock。
+minibuffer 的 buffer 名以空格开头，`font-lock-mode' 会强制保持 nil
+（见 font-core.el），所以只能手动加 `display' 属性。星号按显示宽度
+生成，光标位置和候选起始列都不会错位。"
+  (let ((beg (minibuffer-prompt-end))
+        (end (point-max)))
+    (with-silent-modifications
+      ;; 只清理输入区，prompt 是程序给的提示文本，不该被遮挡。
+      (redact--strip-masks beg (point-max))
+      (when (< beg end)
+        (save-restriction
+          (narrow-to-region beg end)
+          (save-excursion
+            (dolist (range (redact--merge-ranges (redact--string-ranges)))
+              (let ((start (car range))
+                    (stop (cdr range)))
+                (add-text-properties
+                 start stop
+                 (list 'face 'redact-mask-face
+                       'display (make-string
+                                 (max 1 (string-width
+                                         (buffer-substring-no-properties start stop)))
+                                 ?*)
+                       'help-echo "已遮挡"
+                       'redact t))))))))))
+
+(defun redact--minibuffer-post-command ()
+  "minibuffer 每次命令后同步遮挡。
+输入部分手动加属性（font-lock 在 minibuffer 中不可用），
+再扫 overlay 显示串里的候选列表。"
+  (when redact-mode
+    (redact--minibuffer-mask-input)
+    (redact--minibuffer-mask-overlays)))
+
+(defun redact--minibuffer-setup ()
+  "进入 minibuffer 时按全局开关启用遮挡。"
+  (if (and global-redact-mode redact-mask-minibuffer)
+      (progn
+        (redact-mode 1)
+        ;; depth 90：排在 vertico--exhibit 等 depth 0 的函数之后
+        ;; （depth 越大越靠后），拿到的是本轮刚刷新过的候选串。
+        (add-hook 'post-command-hook #'redact--minibuffer-post-command 90 t))
+    (remove-hook 'post-command-hook #'redact--minibuffer-post-command t)
+    (redact--minibuffer-restore-overlays)
+    (when redact-mode
+      (redact-mode -1))))
+
+(defun redact--sync-minibuffer ()
+  "把全局开关和 `redact-mask-minibuffer' 的当前值同步到已打开的 minibuffer。"
+  (when-let* ((window (active-minibuffer-window)))
+    (with-current-buffer (window-buffer window)
+      (redact--minibuffer-setup))))
 
 (defface redact-modeline-face
   ;; TokyoNight green：锁图标用绿色表示"敏感内容已被安全遮挡"。
@@ -1694,6 +1909,11 @@ Emacs 对含 NUL 字节的文件会把 `buffer-file-coding-system' 设成
                '(redact-mode (" " (:eval (redact--modeline-lock)))))
   ;; 显示前的最后一道保险：窗口切换到新 buffer 时先同步 fontify。
   (add-hook 'window-buffer-change-functions #'redact--window-buffer-changed)
+  ;; minibuffer 不在 `global-redact-mode' 的自动启用范围里（那里刻意排除了
+  ;; minibuffer，避免全局模式在补全时反复做无关工作），单独在进入时启用；
+  ;; 补全候选列表放在 overlay 显示串里，另由 post-command 扫描。
+  (add-hook 'minibuffer-setup-hook #'redact--minibuffer-setup)
+  (add-hook 'global-redact-mode-hook #'redact--sync-minibuffer)
   ;; 进程被强杀时 sentinel 仍会清理；这里兜住 Emacs 直接退出的情况。
   (add-hook 'kill-emacs-hook #'redact--gitleaks-cleanup-all-temp)
   (when (fboundp 'map!)

@@ -82,24 +82,73 @@
                    (format "%s:%d,%d" filename start-line end-line)
                  (format "%s:%d" filename start-line))))))
 
+(defconst my/image-file-extensions
+  '("png" "jpg" "jpeg" "gif" "tif" "tiff" "bmp" "webp" "heic" "heif")
+  "Image file extensions copied to the clipboard as bitmap data.")
+
+(defconst my/copy-image-script
+  (concat "on run argv\n"
+          "  set the clipboard to"
+          " (read (POSIX file (item 1 of argv)) as «class PNGf»)\n"
+          "end run")
+  "AppleScript putting the image at argv 1 on the clipboard as a bitmap.")
+
+(defconst my/copy-file-script
+  (concat "on run argv\n"
+          "  set the clipboard to (POSIX file (item 1 of argv))\n"
+          "end run")
+  "AppleScript putting the file at argv 1 on the clipboard as a reference.")
+
+(defun my/applescript-succeeded-p (status)
+  "Return non-nil when AppleScript process STATUS means success."
+  (and (integerp status) (zerop status)))
+
+(defun my/run-applescript (script &rest args)
+  "Evaluate AppleScript SCRIPT with string ARGS passed as its `argv'."
+  (apply #'call-process "osascript" nil nil nil "-e" script "--" args))
+
+(defun my/image-file-p (path)
+  "Return non-nil when PATH names a file with an image extension."
+  (member (downcase (or (file-name-extension path) ""))
+          my/image-file-extensions))
+
+(defun my/copy-image-as-bitmap (path)
+  "Put image PATH on the clipboard as bitmap data.
+Fall back to converting PATH to PNG with `sips' when AppleScript cannot
+decode it directly, as with some WebP files."
+  (or (my/applescript-succeeded-p
+       (my/run-applescript my/copy-image-script path))
+      (let ((png (make-temp-file "emacs-copy-" nil ".png")))
+        (unwind-protect
+            (and (my/applescript-succeeded-p
+                  (call-process "sips" nil nil nil
+                                "-s" "format" "png" path "--out" png))
+                 (my/applescript-succeeded-p
+                  (my/run-applescript my/copy-image-script png)))
+          (ignore-errors (delete-file png))))))
+
 (defun copy-file-to-clipboard ()
   "Copy the current file itself to the system clipboard.
-On macOS this puts a file reference on the clipboard, so pasting elsewhere
-\(e.g. WeChat) attaches the file rather than inserting its path or contents."
+On macOS an image file is put there as bitmap data, so chat apps, browsers
+and image editors can paste it; any other file is put there as a file
+reference, which Finder and other file-aware apps can paste.  Animated
+GIFs are reduced to their first frame.  Elsewhere the file path goes to
+the kill ring."
   (interactive)
-  (let ((file (buffer-file-name)))
-    (unless file
-      (user-error "Current buffer is not visiting a file"))
-    (let ((path (expand-file-name file)))
-      (unless (file-exists-p path)
-        (user-error "File does not exist: %s" path))
-      (if (eq system-type 'darwin)
-          (let ((status (call-process "osascript" nil nil nil "-e"
-                                      (format "set the clipboard to (POSIX file %s)"
-                                              (prin1-to-string path)))))
-            (if (and (integerp status) (zerop status))
-                (message "Copied file to clipboard: %s" path)
-              (user-error "Failed to copy file to clipboard: %s" path)))
-        (kill-new path)
-        (message "Copied file path to clipboard: %s" path)))))
+  (let* ((file (buffer-file-name))
+         (path (and file (expand-file-name file))))
+    (unless (and path (file-exists-p path))
+      (user-error "Current buffer is not visiting an existing file"))
+    (if (not (eq system-type 'darwin))
+        (progn
+          (kill-new path)
+          (message "Copied file path to clipboard: %s" path))
+      (let ((image (my/image-file-p path)))
+        (unless (if image
+                    (my/copy-image-as-bitmap path)
+                  (my/applescript-succeeded-p
+                   (my/run-applescript my/copy-file-script path)))
+          (user-error "Failed to copy to clipboard: %s" path))
+        (message "Copied %s to clipboard (%s)"
+                 path (if image "bitmap data" "file reference"))))))
 

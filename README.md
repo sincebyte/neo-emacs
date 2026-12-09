@@ -1,7 +1,7 @@
 ![img](https://img.shields.io/badge/neo_emacs-v3.1-green.svg)  ![img](https://img.shields.io/badge/based_on-doom_emacs-red.svg?color=3152A0)  ![img](https://img.shields.io/badge/macos-full_supported-red.svg?logo=macos&color=55C2E1) ![img](https://img.shields.io/badge/windows-almost_supported-red.svg?logo=windows&color=3498DB)  
 ![img](https://img.shields.io/badge/eclipse-jdt_1.27.1-red.svg?logo=eclipse&color=2C2255) ![img](https://img.shields.io/badge/supports-Emacs_27.1_to_31.0-red.svg?logo=gnuemacs&color=7F5AB6)  
 
-![img](./images/pic202607005749.png)  
+![img](./images/pic202612006541.png)  
 
 
 # About
@@ -75,14 +75,14 @@ There have many emacs distribution,just choose one and install it.
 
 ## emacs-plus custom patches
 
-On macOS, the glass effect and a few UI tweaks need emacs-plus built with our own patches.
-The patches and `build.yml` live in this repo under [patches/emacs31/](./patches/emacs31/); the real config at `~/.config/emacs-plus/` is just a symlink to the repo.
+On macOS, the glass effect and a few UI tweaks need emacs-plus built with our own patches.  
+The patches and `build.yml` live in this repo under [patches/emacs31/](./patches/emacs31/); the real config at `~/.config/emacs-plus/` is just a symlink to the repo.  
 
-Set it up once:
+Set it up once:  
 
     ln -sfn ~/.doom.d/patches/emacs31/build.yml ~/.config/emacs-plus/build.yml
 
-Then rebuild emacs-plus, and the patches are applied automatically:
+Then rebuild emacs-plus, and the patches are applied automatically:  
 
     brew reinstall emacs-plus@31
 
@@ -448,7 +448,7 @@ Download [jdt-language-server-1.22.0](https://www.eclipse.org/downloads/download
     2.  Download the lastest jdt-language-server from <https://download.eclipse.org/jdtls/milestones>.
     3.  Replace it in your bash/zsh/fish
 
-<div class="notice-info" id="orgc14d478">
+<div class="notice-info" id="org2e8c9ce">
 <p>
 You could config jdk version and lombok in jdtls python source code.<br />
 </p>
@@ -534,7 +534,7 @@ Opencode
 
 You&rsquo;d better install vterm in a terminal environment case there might have error incompatible architecture.  
 
-<div class="notice-warning" id="org80ff7e7">
+<div class="notice-warning" id="org20954f0">
 <p>
 Vterm is not available on windows.<br />
 Thus windows user have to use eshell as a downgrade plan.<br />
