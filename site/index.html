@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f1">
+  <title>Neo Emacs · A Java workspace on Doom Emacs</title>
+  <meta name="description" content="Write Java, query databases and send HTTP requests in one open-source Doom Emacs configuration.">
+  <link rel="stylesheet" href="page.css">
+  <script src="app.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="wrap mast">
+    <a class="brand" href="#top"><span aria-hidden="true">И</span> Neo Emacs</a>
+    <nav aria-label="Main navigation"><a href="#modules">Modules</a><a href="#install">Install</a><a href="https://github.com/vanniuner/neo-emacs">GitHub ↗</a></nav>
+  </header>
+  <main id="main">
+    <section class="hero wrap" aria-labelledby="title">
+      <div class="intro"><h1 id="title">Java at home<br>in Emacs.</h1>
+        <div><p>A Doom Emacs workspace for writing Java, querying databases and testing APIs in the same frame.</p><a class="button" href="#install">Install Neo Emacs <span aria-hidden="true">↓</span></a></div>
+      </div>
+      <div class="workspace" data-ui>
+        <figure class="buffer" aria-label="Emacs workspace preview">
+
+          <div class="emacs screen-java" data-buffer="Java">
+            <div class="code-body" tabindex="0" aria-label="Java buffer, scrollable">
+              <div class="cl"><span class="ln">470</span><span class="tx">    <span class="cm">/**</span></span></div>
+              <div class="cl"><span class="ln">471</span><span class="tx"><span class="cm">     * Sync an existing ledger row with the submitted form.</span></span></div>
+              <div class="cl"><span class="ln">472</span><span class="tx">    <span class="cm">*/</span></span></div>
+              <div class="cl"><span class="ln">473</span><span class="tx">    <span class="k">@Override</span></span></div>
+              <div class="cl"><span class="ln">474</span><span class="tx">    <span class="k">@Transactional</span>(rollbackFor = <span class="ty">Exception</span>.<span class="k">class</span>)</span></div>
+              <div class="cl"><span class="ln">475</span><span class="tx">    <span class="k">public</span> <span class="ty">OrderLedgerVO</span> <span class="fn">syncLedger</span>(<span class="ty">OrderForm</span> <b>form</b>) {</span></div>
+              <div class="cl"><span class="ln">476</span><span class="tx">        <span class="ty">OrderLedger</span> ledger = <b>orderLedgerMapper</b>.<span class="fn">selectByOrderNo</span>(<b>form</b>.<span class="fn">getOrderNo</span>());</span></div>
+              <div class="cl"><span class="ln">477</span><span class="tx">        <span class="k">if</span> (ledger == <span class="k">null</span>) {</span></div>
+              <div class="cl"><span class="ln">478</span><span class="tx">            <span class="k">return</span> <span class="fn">createOrderLedger</span>(<b>form</b>);</span></div>
+              <div class="cl"><span class="ln">479</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">480</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">481</span><span class="tx">        ledger.<span class="fn">setOrderName</span>(<b>form</b>.<span class="fn">getOrderName</span>());</span></div>
+              <div class="cl"><span class="ln">482</span><span class="tx">        ledger.<span class="fn">setPlanTime</span>(<span class="k">new</span> <span class="ty">Date</span>(<b>form</b>.<span class="fn">getPlanTime</span>()));</span></div>
+              <div class="cl"><span class="ln">483</span><span class="tx">        ledger.<span class="fn">setStatus</span>(<span class="ty">OrderStatusEnum</span>.<span class="cn">NOT_STARTED</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">484</span><span class="tx">        ledger.<span class="fn">setInspectionType</span>(<span class="ty">InspectionTypeEnum</span>.<span class="cn">UAV</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">485</span><span class="tx">        ledger.<span class="fn">setUpdateBy</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getUserName</span>());</span></div>
+              <div class="cl"><span class="ln">486</span><span class="tx">        ledger.<span class="fn">setUpdateTime</span>(<span class="k">new</span> <span class="ty">Date</span>());</span></div>
+              <div class="cl"><span class="ln">487</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">488</span><span class="tx">        <span class="k">int</span> rows = <b>orderLedgerMapper</b>.<span class="fn">updateById</span>(ledger);</span></div>
+              <div class="cl"><span class="ln">489</span><span class="tx">        <span class="k">if</span> (rows == <span class="num">0</span>) {</span></div>
+              <div class="cl"><span class="ln">490</span><span class="tx">            <span class="k">throw</span> <span class="k">new</span> <span class="ty">BusinessException</span>(<span class="str">"Ledger update failed: "</span> + ledger.<span class="fn">getOrderNo</span>());</span></div>
+              <div class="cl"><span class="ln">491</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">492</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">493</span><span class="tx">        <span class="ty">OrderLedgerVO</span> vo = <span class="ty">OrderLedgerConverter</span>.<span class="fn">toVO</span>(ledger);</span></div>
+              <div class="cl"><span class="ln">494</span><span class="tx">        vo.<span class="fn">setExecutorName</span>(<span class="fn">resolveExecutorName</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
+              <div class="cl"><span class="ln">495</span><span class="tx">        <span class="k">return</span> vo;</span></div>
+              <div class="cl"><span class="ln">496</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">497</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">498</span><span class="tx">    <span class="k">@Override</span></span></div>
+              <div class="cl"><span class="ln">499</span><span class="tx">    <span class="k">@Transactional</span>(rollbackFor = <span class="ty">Exception</span>.<span class="k">class</span>)</span></div>
+              <div class="cl"><span class="ln">500</span><span class="tx">    <span class="k">public</span> <span class="ty">OrderLedgerVO</span> <span class="fn">createOrderLedger</span>(<span class="ty">OrderForm</span> <b>form</b>) {</span></div>
+              <div class="cl"><span class="ln">501</span><span class="tx">        <span class="k">if</span> (<b>form</b> == <span class="k">null</span>) {</span></div>
+              <div class="cl"><span class="ln">502</span><span class="tx">            <span class="k">throw</span> <span class="k">new</span> <span class="ty">IllegalArgumentException</span>(<span class="str">"form must not be null"</span>);</span></div>
+              <div class="cl"><span class="ln">503</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">504</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">505</span><span class="tx">        <span class="ty">OrderLedger</span> orderLedger = <span class="k">new</span> <span class="ty">OrderLedger</span>();</span></div>
+              <div class="cl"><span class="ln">506</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setId</span>(<span class="ty">IdWorker</span>.<span class="fn">getId</span>());</span></div>
+              <div class="cl"><span class="ln">507</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setCreateBy</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getUserName</span>());</span></div>
+              <div class="cl"><span class="ln">508</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setCreateTime</span>(<span class="k">new</span> <span class="ty">Date</span>());</span></div>
+              <div class="cl"><span class="ln">509</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setDelFlag</span>(<span class="ty">DelFlagEnum</span>.<span class="cn">NORMAL</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">510</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setVersion</span>(<span class="num">0</span>);</span></div>
+              <div class="cl"><span class="ln">511</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">512</span><span class="tx">        <span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isBlank</span>(<b>form</b>.<span class="fn">getOrderNo</span>())) {</span></div>
+              <div class="cl"><span class="ln">513</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setOrderNo</span>(<span class="fn">generateOrderNo</span>());</span></div>
+              <div class="cl"><span class="ln">514</span><span class="tx">        } <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">515</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setOrderNo</span>(<b>form</b>.<span class="fn">getOrderNo</span>());</span></div>
+              <div class="cl"><span class="ln">516</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">517</span><span class="tx"><span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isEmpty</span>(<b>form</b>.<span class="fn">getUuid</span>())) {</span></div>
+              <div class="cl"><span class="ln">518</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUuid</span>(<span class="ty">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>());</span></div>
+              <div class="cl"><span class="ln">519</span><span class="tx">} <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">520</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUuid</span>(<b>form</b>.<span class="fn">getUuid</span>());</span></div>
+              <div class="cl"><span class="ln">521</span><span class="tx">}</span></div>
+              <div class="cl"><span class="ln">522</span><span class="tx"><b>orderLedger</b>.<span class="fn">setOrderNo</span>(<span class="str">"PROCESS_"</span> + <span class="ty">System</span>.<span class="fn">currentTimeMillis</span>());</span></div>
+              <div class="cl"><span class="ln">523</span><span class="tx"><b>orderLedger</b>.<span class="fn">setOrderName</span>(<b>form</b>.<span class="fn">getOrderName</span>());</span></div>
+              <div class="cl"><span class="ln">524</span><span class="tx"><b>orderLedger</b>.<span class="fn">setPlanTime</span>(<span class="k">new</span> <span class="ty">Date</span>(<b>form</b>.<span class="fn">getPlanTime</span>()));</span></div>
+              <div class="cl"><span class="ln">525</span><span class="tx"><b>orderLedger</b>.<span class="fn">setStatus</span>(<span class="ty">OrderStatusEnum</span>.<span class="cn">NOT_STARTED</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">526</span><span class="tx"><span class="cm">// Unify ticket class: UAV only for now</span></span></div>
+              <div class="cl"><span class="ln">527</span><span class="tx"><b>orderLedger</b>.<span class="fn">setInspectionType</span>(<span class="ty">InspectionTypeEnum</span>.<span class="cn">UAV</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">528</span><span class="tx"><b>orderLedger</b>.<span class="fn">setDeptId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDeptId</span>());</span></div>
+              <div class="cl"><span class="ln">529</span><span class="tx"><b>orderLedger</b>.<span class="fn">setDeptName</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDepartmentName</span>());</span></div>
+              <div class="cl cur"><span class="ln">530</span><span class="tx"><b>orderLedger</b>.<span class="fn">setTenantId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getTenantId</span>());<i class="caret"></i></span></div>
+              <div class="cl"><span class="ln">531</span><span class="tx"><span class="fn">fillCreator</span>(<b>orderLedger</b>);</span></div>
+              <div class="cl"><span class="ln">532</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">533</span><span class="tx"><span class="cm">// Executor details</span></span></div>
+              <div class="cl"><span class="ln">534</span><span class="tx"><span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isNotBlank</span>(<b>form</b>.<span class="fn">getExecutorId</span>()) &amp;&amp; <b>form</b>.<span class="fn">getExecutorId</span>().<span class="fn">length</span>() &gt; <span class="num">10</span>) {</span></div>
+              <div class="cl"><span class="ln">535</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
+              <div class="cl"><span class="ln">536</span><span class="tx">    <span class="ty">AccountVO</span> detailByPhone = <b>accountService</b>.<span class="fn">detailByPhone</span>(<b>form</b>.<span class="fn">getExecutorId</span>());</span></div>
+              <div class="cl"><span class="ln">537</span><span class="tx">    <span class="k">if</span> (detailByPhone == <span class="k">null</span>) {</span></div>
+              <div class="cl"><span class="ln">538</span><span class="tx">        <span class="k">throw</span> <span class="k">new</span> <span class="ty">Exception</span>(<span class="str">"User not found"</span> + <b>form</b>.<span class="fn">getExecutorId</span>() + <span class="str">","</span>);</span></div>
+              <div class="cl"><span class="ln">539</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">540</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">541</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(detailByPhone.<span class="fn">getId</span>());</span></div>
+              <div class="cl"><span class="ln">542</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserName</span>(detailByPhone.<span class="fn">getUserName</span>());</span></div>
+              <div class="cl"><span class="ln">543</span><span class="tx">} <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">544</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
+              <div class="cl"><span class="ln">545</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserName</span>(<b>form</b>.<span class="fn">getExecutorName</span>());</span></div>
+              <div class="cl"><span class="ln">546</span><span class="tx">}</span></div>
+              <div class="cl"><span class="ln">547</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">548</span><span class="tx">        <b>orderLedgerMapper</b>.<span class="fn">insert</span>(<b>orderLedger</b>);</span></div>
+              <div class="cl"><span class="ln">549</span><span class="tx">        log.<span class="fn">info</span>(<span class="str">"Created ledger {} for {}"</span>, <b>orderLedger</b>.<span class="fn">getOrderNo</span>(), <b>orderLedger</b>.<span class="fn">getUserId</span>());</span></div>
+              <div class="cl"><span class="ln">550</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">551</span><span class="tx">        <span class="k">return</span> <span class="ty">OrderLedgerConverter</span>.<span class="fn">toVO</span>(<b>orderLedger</b>);</span></div>
+              <div class="cl"><span class="ln">552</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">553</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">554</span><span class="tx">    <span class="k">private</span> <span class="k">void</span> <span class="fn">fillCreator</span>(<span class="ty">OrderLedger</span> ledger) {</span></div>
+              <div class="cl"><span class="ln">555</span><span class="tx">        <span class="ty">AccountVO</span> account = <b>accountService</b>.<span class="fn">detailByPhone</span>(ledger.<span class="fn">getCreateBy</span>());</span></div>
+              <div class="cl"><span class="ln">556</span><span class="tx">        <span class="k">if</span> (account == <span class="k">null</span>) {</span></div>
+              <div class="cl"><span class="ln">557</span><span class="tx">            ledger.<span class="fn">setCreateId</span>(ledger.<span class="fn">getCreateBy</span>());</span></div>
+              <div class="cl"><span class="ln">558</span><span class="tx">        } <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">559</span><span class="tx">            ledger.<span class="fn">setCreateId</span>(account.<span class="fn">getId</span>());</span></div>
+              <div class="cl"><span class="ln">560</span><span class="tx">            ledger.<span class="fn">setCreateName</span>(account.<span class="fn">getUserName</span>());</span></div>
+              <div class="cl"><span class="ln">561</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">562</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">563</span><span class="tx"> </span></div>
+              <div class="cl"><span class="ln">564</span><span class="tx">    <span class="k">private</span> <span class="ty">String</span> <span class="fn">resolveExecutorName</span>(<span class="ty">String</span> executorId) {</span></div>
+              <div class="cl"><span class="ln">565</span><span class="tx">        <span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isBlank</span>(executorId)) {</span></div>
+              <div class="cl"><span class="ln">566</span><span class="tx">            <span class="k">return</span> <span class="k">null</span>;</span></div>
+              <div class="cl"><span class="ln">567</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">568</span><span class="tx">        <span class="ty">AccountVO</span> account = <b>accountService</b>.<span class="fn">detailByPhone</span>(executorId);</span></div>
+              <div class="cl"><span class="ln">569</span><span class="tx">        <span class="k">return</span> account == <span class="k">null</span> ? executorId : account.<span class="fn">getUserName</span>();</span></div>
+              <div class="cl"><span class="ln">570</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">571</span><span class="tx">}</span></div>
+              <div class="cl"><span class="ln">572</span><span class="tx"> </span></div>
+            </div>
+            <div class="modeline">
+              <span class="mode-state">NORMAL</span>
+              <span class="ml-buf">Java OrderLedgerServiceImpl.java</span>
+              <span class="ml-size">52k</span>
+              <span class="ml-fill"></span>
+              <span class="ml-right">LF&nbsp;&nbsp;UTF-8</span>
+              <span class="ml-branch"><svg class="ml-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 3.4v9.2M4.6 9.6c0-3.8 5.9-2.4 5.9-5.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="4.6" cy="2.7" r="1.6" fill="currentColor"/><circle cx="4.6" cy="13.3" r="1.6" fill="currentColor"/><circle cx="10.5" cy="3.2" r="1.6" fill="currentColor"/></svg>sszy-2026</span>
+              <span class="ml-clock"><svg class="ml-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="currentColor"/><path d="M8 4.6V8l2.3 1.7" fill="none" stroke="#7aa2f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>09:59</span>
+            </div>
+          </div>
+
+          <div class="emacs screen-sql" data-buffer="SQL" hidden>
+            <div class="sql-head">
+              <span class="hi hi-emacs">E</span>
+              <span class="hi hi-db" aria-hidden="true"><svg viewBox="0 0 14 14" width="13" height="13"><ellipse cx="7" cy="3.4" rx="4.6" ry="2.1" fill="currentColor"/><path d="M2.4 3.4v6.4c0 1.2 2.1 2.1 4.6 2.1s4.6-.9 4.6-2.1V3.4c0 1.2-2.1 2.1-4.6 2.1S2.4 4.6 2.4 3.4Z" fill="currentColor" opacity=".55"/></svg></span>
+              <span class="conn">clutch@127.0.0.1:15432</span>
+              <span class="sep-dot">•</span>
+              <span class="hi hi-db" aria-hidden="true"><svg viewBox="0 0 14 14" width="13" height="13"><ellipse cx="7" cy="3.4" rx="4.6" ry="2.1" fill="currentColor"/><path d="M2.4 3.4v6.4c0 1.2 2.1 2.1 4.6 2.1s4.6-.9 4.6-2.1V3.4c0 1.2-2.1 2.1-4.6 2.1S2.4 4.6 2.4 3.4Z" fill="currentColor" opacity=".55"/></svg></span>
+              <span>public</span>
+              <span class="sep-dot">•</span>
+              <span class="hi hi-tx" aria-hidden="true"><svg viewBox="0 0 14 14" width="13" height="13"><rect x="1.6" y="2.4" width="10.8" height="9.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.2 5.2h5.6M4.2 7.4h5.6M4.2 9.6h3.2" stroke="currentColor" stroke-width="1.1"/></svg></span>
+              <span>Tx: Auto</span>
+              <span class="sql-head-right">XML <span class="dim">|</span> 111 bytes</span>
+            </div>
+            <div class="sql-body">
+              <div class="sql-left">
+                <div class="code-body sql-code" tabindex="0" aria-label="SQL buffer, scrollable">
+                  <div class="cl cur"><span class="ln">1</span><span class="fold">▾</span><span class="tx"><span class="sql-kw">SELECT</span></span></div>
+                  <div class="cl"><span class="ln">2</span><span class="fold"></span><span class="tx">  case_code, operative_name, status, threat_level, shell_grade,</span></div>
+                  <div class="cl"><span class="ln">3</span><span class="fold"></span><span class="tx">  thermoptic_enabled, sync_ratio, budget_credits, source_channel,</span></div>
+                  <div class="cl"><span class="ln">4</span><span class="fold"></span><span class="tx">  city_zone, locale_mix, evidence_json, memory_fragment,</span></div>
+                  <div class="cl"><span class="ln">5</span><span class="fold"></span><span class="tx">  tactical_overlay, last_dive_at, reviewed_at</span></div>
+                  <div class="cl"><span class="ln">6</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span></span></div>
+                  <div class="cl"><span class="ln">7</span><span class="fold"></span><span class="tx">  section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">8</span><span class="fold"></span><span class="tx"><span class="sql-kw">ORDER BY</span> id</span></div>
+                  <div class="cl"><span class="ln">9</span><span class="fold"></span><span class="tx"><span class="sql-kw">LIMIT</span> <span class="num">20</span>;</span></div>
+                  <div class="cl"><span class="ln">10</span><span class="fold"></span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">11</span><span class="fold"></span><span class="tx"><span class="sql-kw">SELECT</span></span></div>
+                  <div class="cl"><span class="ln">12</span><span class="fold"></span><span class="tx">  case_code, codename, squad, operative_name, status,</span></div>
+                  <div class="cl"><span class="ln">13</span><span class="fold"></span><span class="tx">  source_channel, city_zone, locale_mix, ghost_brief</span></div>
+                  <div class="cl"><span class="ln">14</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span></span></div>
+                  <div class="cl"><span class="ln">15</span><span class="fold"></span><span class="tx">  section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">16</span><span class="fold"></span><span class="tx"><span class="sql-kw">WHERE</span></span></div>
+                  <div class="cl"><span class="ln">17</span><span class="fold"></span><span class="tx">  status <span class="sql-kw">IN</span> (<span class="str">'active'</span>, <span class="str">'lurking'</span>, <span class="str">'analysis'</span>)</span></div>
+                  <div class="cl"><span class="ln">18</span><span class="fold"></span><span class="tx"><span class="sql-kw">ORDER BY</span></span></div>
+                  <div class="cl"><span class="ln">19</span><span class="fold"></span><span class="tx">  threat_level <span class="sql-kw">DESC</span>, id</span></div>
+                  <div class="cl"><span class="ln">20</span><span class="fold"></span><span class="tx"><span class="sql-kw">LIMIT</span> <span class="num">15</span>;</span></div>
+                  <div class="cl"><span class="ln">21</span><span class="fold"></span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">22</span><span class="fold"></span><span class="tx"><span class="cm">-- 2) Active cases inside a zone</span></span></div>
+                  <div class="cl"><span class="ln">23</span><span class="fold"></span><span class="tx"><span class="sql-kw">SELECT</span></span></div>
+                  <div class="cl"><span class="ln">24</span><span class="fold"></span><span class="tx">  c.case_code, c.operative_name, c.status,</span></div>
+                  <div class="cl"><span class="ln">25</span><span class="fold"></span><span class="tx">  c.city_zone, c.threat_level</span></div>
+                  <div class="cl"><span class="ln">26</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span> section9_cases_wide c</span></div>
+                  <div class="cl"><span class="ln">27</span><span class="fold"></span><span class="tx"><span class="sql-kw">JOIN</span> section9_zones z</span></div>
+                  <div class="cl"><span class="ln">28</span><span class="fold"></span><span class="tx">  <span class="sql-kw">ON</span> z.zone_name = c.city_zone</span></div>
+                  <div class="cl"><span class="ln">29</span><span class="fold"></span><span class="tx"><span class="sql-kw">WHERE</span> z.region = <span class="str">'niihama'</span></span></div>
+                  <div class="cl"><span class="ln">30</span><span class="fold"></span><span class="tx">  <span class="sql-kw">AND</span> c.status <span class="sql-kw">IN</span> (<span class="str">'active'</span>, <span class="str">'lurking'</span>)</span></div>
+                  <div class="cl"><span class="ln">31</span><span class="fold"></span><span class="tx"><span class="sql-kw">ORDER BY</span> c.threat_level <span class="sql-kw">DESC</span>;</span></div>
+                  <div class="cl"><span class="ln">32</span><span class="fold"></span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">33</span><span class="fold"></span><span class="tx"><span class="cm">-- 3) Count by status</span></span></div>
+                  <div class="cl"><span class="ln">34</span><span class="fold"></span><span class="tx"><span class="sql-kw">SELECT</span></span></div>
+                  <div class="cl"><span class="ln">35</span><span class="fold"></span><span class="tx">  status,</span></div>
+                  <div class="cl"><span class="ln">36</span><span class="fold"></span><span class="tx">  <span class="sql-kw">COUNT</span>(*) <span class="sql-kw">AS</span> cases,</span></div>
+                  <div class="cl"><span class="ln">37</span><span class="fold"></span><span class="tx">  <span class="sql-kw">ROUND</span>(<span class="sql-kw">AVG</span>(sync_ratio), <span class="num">2</span>) <span class="sql-kw">AS</span> avg_sync</span></div>
+                  <div class="cl"><span class="ln">38</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span> section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">39</span><span class="fold"></span><span class="tx"><span class="sql-kw">GROUP BY</span> status</span></div>
+                  <div class="cl"><span class="ln">40</span><span class="fold"></span><span class="tx"><span class="sql-kw">ORDER BY</span> cases <span class="sql-kw">DESC</span>;</span></div>
+                  <div class="cl"><span class="ln">41</span><span class="fold"></span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">42</span><span class="fold"></span><span class="tx"><span class="cm">-- 4) Latest dive per operative</span></span></div>
+                  <div class="cl"><span class="ln">43</span><span class="fold"></span><span class="tx"><span class="sql-kw">WITH</span> ranked <span class="sql-kw">AS</span> (</span></div>
+                  <div class="cl"><span class="ln">44</span><span class="fold"></span><span class="tx">  <span class="sql-kw">SELECT</span></span></div>
+                  <div class="cl"><span class="ln">45</span><span class="fold"></span><span class="tx">    operative_name, case_code, last_dive_at,</span></div>
+                  <div class="cl"><span class="ln">46</span><span class="fold"></span><span class="tx">    <span class="sql-kw">ROW_NUMBER</span>() <span class="sql-kw">OVER</span> (</span></div>
+                  <div class="cl"><span class="ln">47</span><span class="fold"></span><span class="tx">      <span class="sql-kw">PARTITION BY</span> operative_name</span></div>
+                  <div class="cl"><span class="ln">48</span><span class="fold"></span><span class="tx">      <span class="sql-kw">ORDER BY</span> last_dive_at <span class="sql-kw">DESC</span></span></div>
+                  <div class="cl"><span class="ln">49</span><span class="fold"></span><span class="tx">    ) <span class="sql-kw">AS</span> rn</span></div>
+                  <div class="cl"><span class="ln">50</span><span class="fold"></span><span class="tx">  <span class="sql-kw">FROM</span> section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">51</span><span class="fold"></span><span class="tx">  <span class="sql-kw">WHERE</span> last_dive_at <span class="sql-kw">IS NOT NULL</span></span></div>
+                  <div class="cl"><span class="ln">52</span><span class="fold"></span><span class="tx">)</span></div>
+                  <div class="cl"><span class="ln">53</span><span class="fold"></span><span class="tx"><span class="sql-kw">SELECT</span> operative_name, case_code, last_dive_at</span></div>
+                  <div class="cl"><span class="ln">54</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span> ranked</span></div>
+                  <div class="cl"><span class="ln">55</span><span class="fold"></span><span class="tx"><span class="sql-kw">WHERE</span> rn = <span class="num">1</span>;</span></div>
+                  <div class="cl"><span class="ln">56</span><span class="fold"></span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">57</span><span class="fold"></span><span class="tx"><span class="cm">-- 5) Credit budget above the squad mean</span></span></div>
+                  <div class="cl"><span class="ln">58</span><span class="fold"></span><span class="tx"><span class="sql-kw">SELECT</span> case_code, budget_credits</span></div>
+                  <div class="cl"><span class="ln">59</span><span class="fold"></span><span class="tx"><span class="sql-kw">FROM</span> section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">60</span><span class="fold"></span><span class="tx"><span class="sql-kw">WHERE</span> budget_credits &gt; (</span></div>
+                  <div class="cl"><span class="ln">61</span><span class="fold"></span><span class="tx">  <span class="sql-kw">SELECT</span> <span class="sql-kw">AVG</span>(budget_credits)</span></div>
+                  <div class="cl"><span class="ln">62</span><span class="fold"></span><span class="tx">  <span class="sql-kw">FROM</span> section9_cases_wide</span></div>
+                  <div class="cl"><span class="ln">63</span><span class="fold"></span><span class="tx">)</span></div>
+                  <div class="cl"><span class="ln">64</span><span class="fold"></span><span class="tx"><span class="sql-kw">ORDER BY</span> budget_credits <span class="sql-kw">DESC</span>;</span></div>
+                </div>
+                <div class="pane-mode"><span class="pm-ico">⋮</span> <span class="pm-buf">*clutch: lab_pg_orbstack*</span><span class="pm-sub">[schema 4t]</span><span class="pm-sub">L1 All</span><span class="pm-sub">LF UTF-8</span><span class="pm-sub">clutch</span><span class="pm-flags">⊗ △ ⬡ ⊕</span></div>
+              </div>
+              <div class="sql-right">
+                <div class="code-body sql-code xml-code">
+                  <div class="cl"><span class="tx"><span class="xml-meta">&lt;?xml version=<span class="str">"1.0"</span>?&gt;</span></span></div>
+                  <div class="cl"><span class="tx"><span class="xml-tag">&lt;overlay&gt;</span></span></div>
+                  <div class="cl"><span class="tx">  <span class="xml-tag">&lt;case&gt;</span>S9-000014<span class="xml-tag">&lt;/case&gt;</span></span></div>
+                  <div class="cl cur"><span class="tx">  <span class="xml-tag">&lt;state&gt;</span><span class="cn">lurking</span><span class="xml-tag">&lt;/state&gt;</span></span></div>
+                  <div class="cl"><span class="tx">  <span class="xml-tag">&lt;zone&gt;</span>Port 7<span class="xml-tag">&lt;/zone&gt;</span></span></div>
+                  <div class="cl"><span class="tx">  <span class="xml-tag">&lt;operator&gt;</span>Saito<span class="xml-tag">&lt;/operator&gt;</span></span></div>
+                  <div class="cl"><span class="tx"><span class="xml-tag">&lt;/overlay&gt;</span></span></div>
+                </div>
+                <div class="pane-mode right"><span class="pm-ico">⋮</span> <span class="pm-buf x">*clutch-xml*</span><span class="pm-sub">L4 All</span><span class="pm-sub">LF UTF-8</span><span class="pm-sub">nXML</span><span class="pm-sub">Vali</span></div>
+              </div>
+            </div>
+            <div class="result-grid" tabindex="0" aria-label="Query result grid, scrolls in both directions">
+              <div class="rg-row rg-head"><span></span><span>case_code</span><span>operative_name</span><span>status</span><span>city_zone</span><span>locale_mix</span><span>threat_level</span><span>budget_credits</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000007</span><span>Saito</span><span>tracked</span><span>Xinbei</span><span>Togusa | en-US | sec</span><span>Thermoptic / optical camo / ON</span><span>CRED 120009.59</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000008</span><span>Batou</span><span>lurking</span><span>Port 7</span><span>Ishikawa | ja-JP | g</span><span>Puppet master / puppeteer</span><span>CRED 120010.96</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000009</span><span>Togusa</span><span>analysis</span><span>K Body Lab</span><span>Saito | zh-CN | ther</span><span>Cyberbrain sync / brain sync /</span><span>CRED 120012.33</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000010</span><span>Kusanagi</span><span>archived</span><span>New Port</span><span>Kusanagi | en-US | p</span><span>Section 9 / Public Security 9</span><span>CRED 120013.70</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000011</span><span>Aramaki</span><span>sealed</span><span>New Port</span><span>Batou | ja-JP | sect</span><span>Ghost dive / dive / dive</span><span>CRED 120015.07</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000012</span><span>Pazu</span><span>active</span><span>Niihama-01</span><span>Togusa | zh-CN | gho</span><span>Thermoptic / optical camo /</span><span>CRED 120016.44</span></div>
+              <div class="rg-row"><span>‹</span><span>S9-000013</span><span>Borma</span><span>tracked</span><span>New Port</span><span>Ishikawa | en-US | t</span><span>Puppet master / puppeteer</span><span>CRED 120017.81</span></div>
+            </div>
+          </div>
+
+          <div class="emacs screen-verb" data-buffer="HTTP" hidden>
+            <div class="verb-body">
+              <div class="verb-org">
+                <div class="code-body org-code" id="org-code" tabindex="0" aria-label="Org buffer, scrollable">
+                  <div class="cl"><span class="ln">1</span><span class="tx"><span class="org-kw">#+title:</span> Open Library API Playground</span></div>
+                  <div class="cl"><span class="ln">2</span><span class="tx"><span class="org-kw">#+author:</span> ghost@section9</span></div>
+                  <div class="cl"><span class="ln">3</span><span class="tx"><span class="org-kw">#+startup:</span> overview indent</span></div>
+                  <div class="cl"><span class="ln">4</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">5</span><span class="tx"><span class="org-h1">* Open Library API</span></span></div>
+                  <div class="cl"><span class="ln">6</span><span class="tx"><span class="org-c"># A suite of APIs to get up and running with</span></span></div>
+                  <div class="cl"><span class="ln">7</span><span class="tx"><span class="org-c"># Open Library data.</span></span></div>
+                  <div class="cl"><span class="ln">8</span><span class="tx"><span class="org-c">#</span></span></div>
+                  <div class="cl"><span class="ln">9</span><span class="tx"><span class="org-c"># A RESTful API, best used to link into Open</span></span></div>
+                  <div class="cl"><span class="ln">10</span><span class="tx"><span class="org-c"># Library data in JSON, YAML and RDF/XML.</span></span></div>
+                  <div class="cl"><span class="ln">11</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">12</span><span class="tx"><span class="org-kw">template</span> <span class="org-url">http://openlibrary.org</span></span></div>
+                  <div class="cl"><span class="ln">13</span><span class="tx">User-Agent: Verb/Emacs Emacs/{{emacs-version}}</span></div>
+                  <div class="cl"><span class="ln">14</span><span class="tx">Accept: application/json</span></div>
+                  <div class="cl"><span class="ln">15</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">16</span><span class="tx"><span class="org-h2">** Search</span></span></div>
+                  <div class="cl"><span class="ln">17</span><span class="tx"><span class="org-c"># An experimental API to search.</span></span></div>
+                  <div class="cl"><span class="ln">18</span><span class="tx"><span class="org-kw">template</span> <span class="org-url">/search.json</span></span></div>
+                  <div class="cl"><span class="ln">19</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">20</span><span class="tx"><span class="org-h3">*** By Title...</span></span></div>
+                  <div class="cl"><span class="ln">21</span><span class="tx"><span class="org-h3">*** By Author...</span></span></div>
+                  <div class="cl"><span class="ln">22</span><span class="tx"><span class="org-h2">** Subjects</span></span></div>
+                  <div class="cl"><span class="ln">23</span><span class="tx"><span class="org-c"># This API is experimental and may change.</span></span></div>
+                  <div class="cl"><span class="ln">24</span><span class="tx"><span class="org-c"># Please check before relying on it.</span></span></div>
+                  <div class="cl cur"><span class="ln">25</span><span class="tx"><span class="verb-get">get</span> /subjects/{{(read-string <span class="str">"Subject: "</span>)}}.json</span></div>
+                  <div class="cl"><span class="ln">26</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">27</span><span class="tx"><span class="org-h2">** Books</span></span></div>
+                  <div class="cl"><span class="ln">28</span><span class="tx">:properties:</span></div>
+                  <div class="cl"><span class="ln">29</span><span class="tx">:Verb-Store: book</span></div>
+                  <div class="cl"><span class="ln">30</span><span class="tx">:end:</span></div>
+                  <div class="cl"><span class="ln">31</span><span class="tx"><span class="org-c"># The API allows requesting information on one or</span></span></div>
+                  <div class="cl"><span class="ln">32</span><span class="tx"><span class="org-c"># more books using ISBNs, OCLC Numbers, LCCNs.</span></span></div>
+                  <div class="cl"><span class="ln">33</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">34</span><span class="tx"><span class="verb-get">get</span> /api/books?<span class="org-url">bibkeys=ISBN:{{(verb-var isbn)}}</span></span></div>
+                  <div class="cl"><span class="ln">35</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">36</span><span class="tx"><span class="org-h2">** Authors</span></span></div>
+                  <div class="cl"><span class="ln">37</span><span class="tx"><span class="org-c"># One author or many, by key.</span></span></div>
+                  <div class="cl"><span class="ln">38</span><span class="tx"><span class="verb-get">get</span> /authors/{{(read-string <span class="str">"Key: "</span>)}}.json</span></div>
+                  <div class="cl"><span class="ln">39</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">40</span><span class="tx"><span class="org-h2">** Works</span></span></div>
+                  <div class="cl"><span class="ln">41</span><span class="tx">:properties:</span></div>
+                  <div class="cl"><span class="ln">42</span><span class="tx">:Verb-Store: work</span></div>
+                  <div class="cl"><span class="ln">43</span><span class="tx">:end:</span></div>
+                  <div class="cl"><span class="ln">44</span><span class="tx"><span class="org-c"># A work is the abstract book record.</span></span></div>
+                  <div class="cl"><span class="ln">45</span><span class="tx"><span class="verb-get">get</span> /works/{{(verb-var work_id)}}.json</span></div>
+                  <div class="cl"><span class="ln">46</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">47</span><span class="tx"><span class="org-h2">** Editions</span></span></div>
+                  <div class="cl"><span class="ln">48</span><span class="tx"><span class="org-c"># Bibliography data for one edition.</span></span></div>
+                  <div class="cl"><span class="ln">49</span><span class="tx"><span class="verb-get">get</span> /books/{{(verb-var isbn)}}/editions.json</span></div>
+                  <div class="cl"><span class="ln">50</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">51</span><span class="tx"><span class="org-h2">** Covers</span></span></div>
+                  <div class="cl"><span class="ln">52</span><span class="tx"><span class="verb-get">get</span> /b/id/{{(verb-var cover_id)}}-{{(verb-var size)}}.jpg</span></div>
+                  <div class="cl"><span class="ln">53</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">54</span><span class="tx"><span class="org-h2">** Search inside a book</span></span></div>
+                  <div class="cl"><span class="ln">55</span><span class="tx"><span class="verb-get">get</span> /search/inside.json?q={{...}}</span></div>
+                  <div class="cl"><span class="ln">56</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">57</span><span class="tx"><span class="org-h2">** Recent changes</span></span></div>
+                  <div class="cl"><span class="ln">58</span><span class="tx"><span class="verb-get">get</span> /recentchanges.json?since={{...}}</span></div>
+                  <div class="cl"><span class="ln">59</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">60</span><span class="tx"><span class="org-h2">** Subjects</span></span></div>
+                  <div class="cl"><span class="ln">61</span><span class="tx">:properties:</span></div>
+                  <div class="cl"><span class="ln">62</span><span class="tx">:Verb-Store: subject</span></div>
+                  <div class="cl"><span class="ln">63</span><span class="tx">:end:</span></div>
+                  <div class="cl"><span class="ln">64</span><span class="tx"><span class="org-c"># List subjects for a work.</span></span></div>
+                  <div class="cl"><span class="ln">65</span><span class="tx"><span class="verb-get">get</span> /works/{{(verb-var work_id)}}/subjects.json</span></div>
+                  <div class="cl"><span class="ln">66</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">67</span><span class="tx"><span class="org-h2">** Ratings</span></span></div>
+                  <div class="cl"><span class="ln">68</span><span class="tx"><span class="verb-get">get</span> /works/{{(verb-var work_id)}}/ratings.json</span></div>
+                  <div class="cl"><span class="ln">69</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">70</span><span class="tx"><span class="org-h2">** Reading log</span></span></div>
+                  <div class="cl"><span class="ln">71</span><span class="tx"><span class="org-c"># Shelf status for the signed-in reader.</span></span></div>
+                  <div class="cl"><span class="ln">72</span><span class="tx"><span class="verb-get">get</span> /people/{{(verb-var user)}}/bookshelves.json</span></div>
+                  <div class="cl"><span class="ln">73</span><span class="tx"> </span></div>
+                  <div class="cl"><span class="ln">74</span><span class="tx"><span class="org-h2">** Local Variables</span></span></div>
+                  <div class="cl"><span class="ln">75</span><span class="tx"><span class="org-c"># mode: org</span></span></div>
+                  <div class="cl"><span class="ln">76</span><span class="tx"><span class="org-c"># End:</span></span></div>
+                </div>
+                <div class="pane-mode verb-mode"><span class="pm-pos">-:---</span> <span class="pm-file">open-library.org</span><span class="pm-sub" data-pos="org-code">Top (1,0)</span><span class="pm-sub">(Org P[verb] Verb)</span></div>
+              </div>
+              <div class="verb-right">
+                <div class="verb-resp">
+                  <div class="http-line"><span>HTTP/1.1 200 OK</span><span class="dim">|</span><span>0.218s</span><span class="dim">|</span><span>application/json</span><span class="dim">|</span><span>303 bytes</span></div>
+                  <div class="code-body json-code" id="json-code" tabindex="0" aria-label="HTTP response body, scrollable">
+                    <div class="cl cur"><span class="tx">{</span></div>
+                    <div class="cl"><span class="tx">  <span class="json-k">"ISBN:9025466532"</span>: {</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"bib_key"</span>: <span class="str">"ISBN:9025466532"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"preview"</span>: <span class="str">"noview"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"thumbnail_url"</span>: <span class="str">"https://covers.openlibrary.org/b/id/7401281-S.jpg"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"preview_url"</span>: <span class="str">"https://openlibrary.org/books/OL7418414M"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"info_url"</span>: <span class="str">"http://openlibrary.org/books/OL2598144M"</span></span></div>
+                    <div class="cl"><span class="tx">  },</span></div>
+                    <div class="cl"><span class="tx">  <span class="json-k">"ISBN:0571352768"</span>: {</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"bib_key"</span>: <span class="str">"ISBN:0571352768"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"preview"</span>: <span class="str">"full"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"thumbnail_url"</span>: <span class="str">"https://covers.openlibrary.org/b/id/10593359-S.jpg"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"preview_url"</span>: <span class="str">"https://openlibrary.org/books/OL33857387M"</span>,</span></div>
+                    <div class="cl"><span class="tx">    <span class="json-k">"details"</span>: {</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"title"</span>: <span class="str">"Neuromancer"</span>,</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"authors"</span>: [<span class="str">"William Gibson"</span>],</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"publishers"</span>: [<span class="str">"Gollancz"</span>],</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"publish_date"</span>: <span class="str">"2020"</span>,</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"number_of_pages"</span>: <span class="num">288</span>,</span></div>
+                    <div class="cl"><span class="tx">      <span class="json-k">"physical_format"</span>: <span class="str">"Paperback"</span></span></div>
+                    <div class="cl"><span class="tx">    }</span></div>
+                    <div class="cl"><span class="tx">  }</span></div>
+                    <div class="cl"><span class="tx">}</span></div>
+                  </div>
+                  <div class="pane-mode"><span class="pm-u">U:%-</span> <span class="pm-file">*HTTP Response*</span><span class="pm-sub" data-pos="json-code">All (1,0)</span><span class="pm-sub">(JavaScript Projectile Verb[Body])</span></div>
+                </div>
+                <div class="verb-headers">
+                  <div class="code-body headers-code">
+                    <div class="cl"><span class="tx"><span class="hdr-sec">HTTP Response Headers</span> <span class="dim">|</span> count: 9</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Server</span>: nginx/1.4.6 (Ubuntu)</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Date</span>: Thu, 30 Jan 2020 20:47:04 GMT</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Content-Type</span>: application/json</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Transfer-Encoding</span>: chunked</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Connection</span>: keep-alive</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Access-Control-Allow-Origin</span>: *</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Access-Control-Allow-Method</span>: GET, OPTIONS</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">Access-Control-Max-Age</span>: 86400</span></div>
+                    <div class="cl"><span class="tx"><span class="hdr-k">X-OL-Stats</span>: <span class="str">"IB 1 0.029 MC 1 0.001 TT 0 0.031"</span></span></div>
+                  </div>
+                  <div class="pane-mode"><span class="pm-u">U:%-</span> <span class="pm-file">*HTTP Headers*</span><span class="pm-sub">All (9,46)</span><span class="pm-sub">(Verb[Headers] Projectile)</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+          <div class="emacs screen-vterm" data-buffer="SSH" hidden>
+            <div class="code-body vterm-body" tabindex="0" aria-label="Vterm buffer, scrollable">
+              <div class="cl"><span class="tx"><span class="vt-dim">Last login: Tue Dec  9 09:41:52 2026 from 10.12.0.24</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-user">van@niihama</span><span class="vt-dim">:</span><span class="vt-path">~/srv/order-ledger</span> <span class="vt-git">git:(release/2026.12)</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-cmd">git status -sb</span></span></div>
+              <div class="cl"><span class="tx">## release/2026.12...origin/release/2026.12</span></div>
+              <div class="cl"><span class="tx"><span class="vt-warn"> M</span> order-service/src/main/java/com/neo/ledger/OrderLedgerServiceImpl.java</span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-cmd">mvn -q -DskipTests package</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> Scanning for projects...</span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">---------------------&lt;</span> <span class="vt-cyan">com.neo:order-service</span> <span class="vt-dim">&gt;---------------------</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> Building order-service 4.8.2</span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">--------------------------------[ jar ]---------------------------------</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">---</span> maven-resources-plugin:3.3.1:resources <span class="vt-dim">(default-resources) @ order-service ---</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">---</span> maven-compiler-plugin:3.13.0:compile <span class="vt-dim">(default-compile) @ order-service ---</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">---</span> maven-jar-plugin:3.4.1:jar <span class="vt-dim">(default-jar) @ order-service ---</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> Building jar: target/order-service-4.8.2.jar</span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-ok">BUILD SUCCESS</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> <span class="vt-dim">------------------------------------------------------------------------</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> Total time:  12.481 s</span></div>
+              <div class="cl"><span class="tx"><span class="vt-info">[INFO]</span> Finished at: 2026-12-09T09:57:41+08:00</span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-cmd">docker compose up -d --build</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-dim">[+] Building 6.2s (12/12) FINISHED</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [internal] load build definition from Dockerfile            <span class="vt-dim">0.0s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> =&gt; transferring dockerfile: 512B                           <span class="vt-dim">0.0s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [1/6] FROM eclipse-temurin:21-jre                           <span class="vt-dim">0.4s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [2/6] WORKDIR /app                                          <span class="vt-dim">0.1s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [3/6] COPY target/order-service-4.8.2.jar app.jar           <span class="vt-dim">0.2s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [4/6] EXPOSE 8080                                           <span class="vt-dim">0.0s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> [5/6] ENTRYPOINT ["java","-jar","/app.jar"]                 <span class="vt-dim">0.0s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-cyan"> =&gt;</span> exporting to image                                          <span class="vt-dim">2.1s</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-ok">[+] Running 2/2</span></span></div>
+              <div class="cl"><span class="tx"><span class="vt-ok"> ✔</span> Network ledger_default  Created</span></div>
+              <div class="cl"><span class="tx"><span class="vt-ok"> ✔</span> Container ledger-api-1  Started</span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-cmd">curl -s localhost:8080/actuator/health | jq</span></span></div>
+              <div class="cl"><span class="tx">{</span></div>
+              <div class="cl"><span class="tx">  <span class="json-k">"status"</span>: <span class="str">"UP"</span>,</span></div>
+              <div class="cl"><span class="tx">  <span class="json-k">"components"</span>: {</span></div>
+              <div class="cl"><span class="tx">    <span class="json-k">"db"</span>: {</span></div>
+              <div class="cl"><span class="tx">      <span class="json-k">"status"</span>: <span class="str">"UP"</span>,</span></div>
+              <div class="cl"><span class="tx">      <span class="json-k">"details"</span>: {</span></div>
+              <div class="cl"><span class="tx">        <span class="json-k">"database"</span>: <span class="str">"MySQL"</span>,</span></div>
+              <div class="cl"><span class="tx">        <span class="json-k">"validationQuery"</span>: <span class="str">"isValid()"</span></span></div>
+              <div class="cl"><span class="tx">      }</span></div>
+              <div class="cl"><span class="tx">    },</span></div>
+              <div class="cl"><span class="tx">    <span class="json-k">"redis"</span>: {</span></div>
+              <div class="cl"><span class="tx">      <span class="json-k">"status"</span>: <span class="str">"UP"</span>,</span></div>
+              <div class="cl"><span class="tx">      <span class="json-k">"details"</span>: { <span class="json-k">"version"</span>: <span class="str">"7.4.1"</span> }</span></div>
+              <div class="cl"><span class="tx">    }</span></div>
+              <div class="cl"><span class="tx">  }</span></div>
+              <div class="cl"><span class="tx">}</span></div>
+              <div class="cl"><span class="tx"><span class="vt-arrow">→</span> <span class="vt-cursor"></span></span></div>
+            </div>
+          </div>
+
+          <div class="emacs screen-org" data-buffer="ORG" hidden>
+            <div class="code-body org-body" tabindex="0" aria-label="Org buffer, scrollable">
+              <div class="cl"><span class="tx"><span class="org-meta">#+SETUPFILE:</span> <span class="org-meta">~/.doom.d/org-classic-head.setup</span></span></div>
+              <div class="cl"><span class="tx"><span class="org-meta">#+TITLE:</span> Order ledger · release notes</span></div>
+              <div class="cl"><span class="tx"><span class="org-meta">#+FILETAGS:</span> <span class="org-tag">:work:java:</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl cur"><span class="tx"><span class="org-star">⁞</span> <span class="org-todo">TODO</span> <span class="org-title">Ship 4.8.2 to staging</span></span><span class="org-tags">:release:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-time">DEADLINE: &lt;2026-12-11 Fri 18:00&gt;</span>  <span class="org-time">SCHEDULED: &lt;2026-12-09 Wed&gt;</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-prop">:PROPERTIES:</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-prop-k">:ID:</span>       <span class="org-prop">8f4c1e02-3d4a-4c1f-9b6e-2f8d1a0c7e55</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-prop-k">:OWNER:</span>    <span class="org-prop">van</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-prop">:END:</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx">  Ledger sync fills the UUID before the insert runs:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-block">#+begin_src java</span></span></div>
+              <div class="cl"><span class="tx">    orderLedger.<span class="fn">setUuid</span>(<span class="ty">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>());</span></div>
+              <div class="cl"><span class="tx">    orderLedger.<span class="fn">setTenantId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getTenantId</span>());</span></div>
+              <div class="cl"><span class="tx">  <span class="org-block">#+end_src</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx">  <span class="org-check">[X]</span> Rebuild the service jar</span></div>
+              <div class="cl"><span class="tx">  <span class="org-check">[X]</span> Smoke-test the health endpoint</span></div>
+              <div class="cl"><span class="tx">  <span class="org-check-todo">[ ]</span> Tag <span class="org-code">release/2026.12</span> in Git</span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="org-star">⁞</span> <span class="org-done">DONE</span> <span class="org-title">Audit tenant scoping</span></span><span class="org-tags">:db:audit:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-time">CLOSED: [2026-12-08 Mon 18:20]</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx">  Every row is filtered by <span class="org-code">tenant_id</span>; the mapper test</span></div>
+              <div class="cl"><span class="tx">  covers three tenants, including the null-tenant fallback.</span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="org-star">⁞</span> <span class="org-todo">TODO</span> <span class="org-title">Write the rollout checklist</span></span><span class="org-tags">:ops:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> SSH into <span class="org-code">niihama-01</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> <span class="org-code">docker compose up -d --build</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> <span class="org-code">curl -s localhost:8080/actuator/health | jq</span></span></div>
+              <div class="cl"><span class="tx">    <span class="org-bullet">◦</span> expect <span class="org-code">"status": "UP"</span> for db and redis</span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="org-star">⁞⁞</span> <span class="org-title">Decisions</span></span><span class="org-tags">:log:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">╭────────────┬─────────────────────────────┬───────╮</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">│</span> <span class="org-tbl-head">Date      </span> <span class="org-tbl">│</span> <span class="org-tbl-head">Decision                  </span> <span class="org-tbl">│</span> <span class="org-tbl-head">Owner </span> <span class="org-tbl">│</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">├────────────┼─────────────────────────────┼───────┤</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">│</span> 2026-12-04 <span class="org-tbl">│</span> UUID filled before insert   <span class="org-tbl">│</span> van   <span class="org-tbl">│</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">│</span> 2026-12-05 <span class="org-tbl">│</span> MySQL 8.4 · utf8mb4         <span class="org-tbl">│</span> lin   <span class="org-tbl">│</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">│</span> 2026-12-08 <span class="org-tbl">│</span> Tenant scoping stays in SQL <span class="org-tbl">│</span> van   <span class="org-tbl">│</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-tbl">╰────────────┴─────────────────────────────┴───────╯</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="org-star">⁞⁞</span> <span class="org-title">Reference</span></span><span class="org-tags">:ref:</span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> <span class="org-link">[[file:~/org/org-roam/work/order-ledger.org][Order ledger roam node]]</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> <span class="org-link">[[https://github.com/vanniuner/neo-emacs][Neo Emacs on GitHub]]</span></span></div>
+              <div class="cl"><span class="tx">  <span class="org-bullet">•</span> <span class="org-link">[[file:./images/trace.svg][Ledger data flow diagram]]</span></span></div>
+              <div class="cl"><span class="tx"> </span></div>
+              <div class="cl"><span class="tx"><span class="org-meta"># Local Variables:</span></span></div>
+              <div class="cl"><span class="tx"><span class="org-meta"># mode: org</span></span></div>
+              <div class="cl"><span class="tx"><span class="org-meta"># End:</span></span></div>
+            </div>
+            <div class="modeline">
+              <span class="mode-state">NORMAL</span>
+              <span class="ml-buf">Org ledger-notes.org</span>
+              <span class="ml-size">18k</span>
+              <span class="ml-fill"></span>
+              <span class="ml-right">LF&nbsp;&nbsp;UTF-8</span>
+              <span class="ml-branch"><svg class="ml-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.6 3.4v9.2M4.6 9.6c0-3.8 5.9-2.4 5.9-5.7" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="4.6" cy="2.7" r="1.6" fill="currentColor"/><circle cx="4.6" cy="13.3" r="1.6" fill="currentColor"/><circle cx="10.5" cy="3.2" r="1.6" fill="currentColor"/></svg>sszy-2026</span>
+              <span class="ml-clock"><svg class="ml-ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="currentColor"/><path d="M8 4.6V8l2.3 1.7" fill="none" stroke="#7aa2f7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>09:59</span>
+            </div>
+          </div>
+
+          <div class="tabbar" role="group" aria-label="Emacs buffers">
+                <button class="tab" type="button" data-view="SSH" aria-pressed="false"><span class="tab-num">[1]</span><svg class="tab-ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.6 2.9 5.5 6.6 1.6 10.3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.6 10.6h5.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>SSH</button>
+                <button class="tab is-active" type="button" data-view="IDE" aria-pressed="true"><span class="tab-num">[2]</span><svg class="tab-ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 2.3 6.9 7l-5.4 4.7Z" fill="currentColor"/><path d="M12.5 2.3 7.1 7l5.4 4.7Z" fill="currentColor"/></svg>IDE</button>
+                <button class="tab" type="button" data-view="SQL" aria-pressed="false"><span class="tab-num">[3]</span><svg class="tab-ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M11.9 1.5c.7 2.9-.5 6.2-2.9 8.5L6.1 6.9c2.3-2.4 5.3-4.9 5.8-5.4Z" fill="currentColor"/><path d="M5.7 7.6 1.9 12.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12.4" cy="1.6" r=".8" fill="currentColor"/></svg>SQL</button>
+                <button class="tab" type="button" data-view="HTTP" aria-pressed="false"><span class="tab-num">[4]</span><svg class="tab-ico" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 2.9 9.3 7l-6.8 4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>HTTP</button>
+                <button class="tab" type="button" data-view="ORG" aria-pressed="false"><span class="tab-num">[5]</span><svg class="tab-ico org-ico" viewBox="-7.65 -13.389 144.98 160" aria-hidden="true"><path fill="currentColor" stroke="currentColor" stroke-width="3" d="M133.399 46.067c-.205-3.15-2.842-4.366-5.993-2.125-7.22-1.297-14.305-.687-17.8-.981-7.662-1.073-14.041-5.128-14.041-5.128.932-1.239.486-3.917-5.498-4.101-1.646-.542-3.336-1.327-4.933-1.979.544-1.145-.133-2.836-.133-2.836 2.435-.672 2.808-3.842 1.848-5.709 3.106.084 2.612-4.718 2.183-6.381 2.435-.923 2.77-3.831 1.763-6.129 2.938-.671 3.022-4.114 2.77-6.548 3.023-.168 2.604-5.457 2.604-6.549 2.604-1.679 2.016-3.946 2.425-6.573 1.605-3.25-.577-4.173-2.116-.71-1.651 3.001-3.77 4.311-3.75 6.528.755 1.259-5.625 3.106-3.61 7.052-1.428 1.763-4.785 4.03-3.592 6.733-.606 1.326-4.888 4.433-3.041 7.371-4.03 2.687-3.79 3.335-2.938 5.793-1.147.736-2.318 1.862-2.995 3.094-1.32-1.568-2.603-4.429-2.584-8.294 0-3.275-6.1.318-6.1 6.784 0 .556-.056 1.061-.134 1.542-2.11.243-4.751.707-8.08 1.494-.106.073-.157.186-.182.316a8.704 8.704 0 01-.277-1.553c-.582-3.79-4.934-9.56-7.057-2.434-1.096 2.611-1.74 4.392-2.115 5.789v0s-.336.226-.957.61c-2.62 1.622-3.562 6.686-13.075 9.883-3.211 1.079-7.4 1.945-12.96 2.395-9.57.773-27.887 17.314-29.114 33.097-.283 3.964.31 13.737 3.596 22.31l.005.02c.015.042.032.081.048.122.052.134.103.267.156.398.28.718.579 1.405.895 2.062 1.885 4.028 4.46 7.59 7.934 9.882a25.252 25.252 0 004.372 2.762c5.907 9.749 18.442 22.252 42.075 14.859 36.255-10.284 56.263 13.809 58.568 15.5 3.399 3.433-8.786-29.835-34.587-44.788-15.253-8.322-5.678-22.656-4.585-27.718 0 0 12.227 8.557 21.087-4.52 8.004 2.062 13.367-1.462 20.25 1.03 4.184 1.833 21.77.726 15.235-9.104 4.11-2.683 4.544-1.815 6.6-5.9 1.104-4.952-1.403-6.012-2.167-7.366zM63.106 32.768c-.041.018-.086.04-.125.056.039-.034.075-.062.115-.102l.01.046zm-13.413 4.523c-.073.429-.143.829-.212 1.216.037-.832.085-1.714.143-2.646.024.435.05.904.069 1.43zm10.693-6.333c.746 1.124 1.662 2.179 1.662 2.179s-.875-.79-1.662-2.179z"/><path fill="currentColor" stroke="currentColor" stroke-width=".5" d="M6.448 104.253s10.02 36.105 46.549 24.68c36.255-10.284 56.263 13.809 58.568 15.5 3.399 3.433-8.786-29.835-34.587-44.788-15.253-8.322-5.678-22.656-4.585-27.718 0 0 12.227 8.557 21.087-4.52 8.004 2.062 13.367-1.462 20.25 1.03 4.184 1.833 21.77.726 15.235-9.104 4.11-2.683 4.544-1.815 6.6-5.9 1.105-4.952-1.402-6.011-2.166-7.366-.205-3.15-2.842-4.366-5.993-2.125-7.22-1.297-14.305-.687-17.8-.981-7.662-1.073-14.041-5.128-14.041-5.128.932-1.239.486-3.917-5.498-4.101-3.287-1.082-6.752-3.136-9.288-3.162-2.567 0-2.914-2.537-2.914-2.537-1.606-.87-3.924-4.252-3.9-9.438 0-3.275-6.098.318-6.098 6.784s-5.818 7.758-5.818 7.758-2.55-2.281-2.855-5.958c-.582-3.79-4.934-9.56-7.057-2.434-3.226 7.646-3.485 9.43-4.115 13.154-1.31 7.711-.345 8.012-.345 8.012l-32.824 23.43z"/><path fill="currentColor" stroke="currentColor" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" d="M84.11 42.833c1.549-.562.897-.415 1.153-.581-2.96.575-9.635.614-14.317-1.133.392.23 2.568.962 2.845 1.128.218.715.1 1.438 2.932 2.709 2.559.793 5.845.461 6.835-.529.109-1.684.126-1.065.553-1.594z"/><path fill="currentColor" stroke="currentColor" stroke-width=".5" d="M116.479 61.979c-2.83-2.085-4.881-.264-6.47-.413.99-.645 3.763-2.062 8.246-2.062 2.532 0 3.879 2.196 5.57 2.207 1.14.007 4.472-1.71 5.14-2.378-.97.838.454 1.755-.49 3.003-.281.359-.836 1.511-2.662 2.051-2.05.971-5.411 1.762-9.334-2.408z"/><path fill="currentColor" d="M54.932 24.033s-3.355 7.996.312 15.329.522-6.829 4.688-4.162c3.397.385-2.387-3.215-2.033-7.819-.176-2.892-1.77-5.194-2.967-3.348zM119.336 50.417c0 1.121-1.363 2.03-3.045 2.03 3.573-1.121-.201-4.653-3.045-2.03 0-1.121 1.363-2.03 3.045-2.03s3.045.909 3.045 2.03z"/><path fill="currentColor" d="M114.169 47.833c3.772-.231 6.336.323 5.536 3.138.548-1.126 1.292-2.83-1.046-3.507-1.746-.388-3.3-.378-4.49.369z"/><path fill="currentColor" stroke="currentColor" stroke-width=".5" d="M59.929 69.234c0-3.521-1.51-7.166-7.04-14.583-1.635-2.192-2.62-4.336-3.211-6.275-1.401-3.295-3.426-8.019-.613-17.233 0 0 .62-.384 0 0-2.62 1.622-3.562 6.686-13.075 9.883-3.211 1.079-7.4 1.945-12.96 2.395-9.568.773-27.886 17.314-29.113 33.097-.283 3.964.31 13.737 3.596 22.31l.005.02c.015.042.032.081.048.122.052.134.103.267.156.398.28.718.579 1.405.895 2.062 1.885 4.028 4.46 7.59 7.934 9.882 3.084 2.404 5.606 3.306 5.606 3.306-2.588-3.578-3.77-7.562-2.263-12.32.65 2.637 1.903 4.162 3.646 4.777-.615-1.884-.827-3.549 0-4.651 2.567 6.734 5.353 9.031 8.17 10.686-2.63-4.914-4.031-10.005-3.77-15.337 2.569 6.028 6.596 9.945 10.56 13.954-3.78-5.966-6.911-12.104-6.977-19.046 1.693 2.778 3.935 4.932 6.6 6.601-1.683-2.709-2.505-5.51-2.263-8.423 4.424 4.945 9.36 6.607 14.332 8.046-5.197-3.625-9.843-7.537-12.32-12.572 2.972 1.464 5.948 1.693 8.926 1.383-3.706-1.872-5.07-5.252-5.783-9.052 5.177 5.279 10.587 8.827 16.09 11.692-5.455-5.26-9.478-10.65-11.565-16.218 2.1 1.18 4.157 1.736 6.16 1.509-2.766-3.124-3.465-6.182-4.211-9.241 2.637 3.916 4.959 6.022 7.103 7.103-2.19-4.482-2.034-8.432-.503-12.068 2.524 1.675 4.902 4.295 6.915 9.303.73-2.386-.447-6.364-1.886-10.56 2.175.622 4.779 3.351 8.17 9.932-.33-3.865-2.138-7.775-4.147-11.692 3.027 3.51 7.557 12.713 6.788 10.81z"/><path fill="currentColor" stroke="currentColor" stroke-width=".5" d="M76.27 30.176s-.252 7.472 6.717 2.603c3.61.084 2.015-3.862 2.015-3.862 2.435-.672 2.808-3.842 1.848-5.709 3.106.084 2.612-4.718 2.183-6.381 2.435-.923 2.77-3.831 1.763-6.129 2.938-.671 3.022-4.114 2.77-6.548 3.023-.168 2.604-5.457 2.604-6.549 2.604-1.679 2.016-3.946 2.425-6.573 1.605-3.25-.577-4.173-2.116-.71-1.651 3.001-3.77 4.311-3.75 6.528.755 1.259-5.625 3.106-3.61 7.052-1.428 1.763-4.785 4.03-3.592 6.733-.606 1.326-4.888 4.433-3.041 7.371-4.03 2.687-3.79 3.335-2.938 5.793-2.155 1.38-4.41 4.131-3.278 6.381z"/><path fill="currentColor" d="M94.094-5.087s-.735 1.324-.735 2.133c0 .809 2.185.568 2.927-.227-1.625.024-2.965.289-2.192-1.906zM89.833 1.183s-.812 1.068-.183 2.316c.392.98 2.807.962 3.549.167-1.625.024-4.14-.287-3.366-2.483zM86.698 7.638s-.998 1.346-.492 2.602c0 .809 2.838.956 3.58.161-1.625.022-3.645-.489-3.088-2.763zM83.62 14.8s-1.402 1.542-.148 2.945c1.438.809 3.744.049 4.486-.746-1.625.022-4.894.076-4.337-2.199zM80.616 20.521s-1.575 1.414-.02 3.312c1.438.809 4.57.198 5.312-.597-1.624.024-5.99-1.346-5.292-2.715zM77.469 27.262s-1.403 1.542-.15 2.945c1.439.809 6.037-.186 6.779-.981-1.625.023-7.185.311-6.63-1.964z"/><path fill="currentColor" stroke="currentColor" stroke-width=".5" d="M76.352 30.29c-.45-.45-.534-.896-.367-1.718 0 0 .369-4.107-16.333-.158-1.072.74 2.396 4.722 2.396 4.722s.418.215 1.047-.415c.253 1.123.852 4.081.233 4.579 1.245-.771 1.868-1.946 1.676-4.125 2.122.461 3.742 1.64 4.692 3.779.304-1.4.603-2.799-.384-4.126 2.182.285 3.88 1.496 5.362 3.124.22-.933.354-1.883 0-2.931 1.39.473 2.587 1.607 3.71 2.988 0 0 .21-3.862-2.032-5.719z"/><path opacity=".26" d="M60.33 57.936s6.76 13.59 17.595 13.991c10.834.401 10.834-2.73 10.834-2.73s-15.527 3.048-28.43-11.261zM63.485 65.63c2.279 3.104 4.856 5.221 7.722 6.382 0 0-7.365 11.108-3.611 20.023s13.125 11.053 23.32 21.249c7.943 7.942 17.159 24.961 17.159 24.961s-17.834-14.176-29.42-13.479c0 0-2.687-9.668-10.585-17.566-11.244-11.245-16.168-25.875-4.585-41.57z"/><path opacity=".18" fill="currentColor" d="M44.717 38.245c-3.874 2.501-8.42 7.096-24.415 8.083C3.252 53.112-7.131 73.013-3.475 86.792c1.348 7.317 3.89 14.18 3.89 14.18C-.47 95.053-.966 89.575 1.45 87.373c1.435 2.384 2.969 2.468 4.507 2.479-1.59-2.404-1.788-4.808 0-7.212 1.489 1.525 2.992 1.881 4.507 1.353-2.128-2.449-1.867-4.848 0-7.211 1.388 5.022 4.462 7.453 7.662 9.689-2.208-4.333-4.166-8.672-2.93-13.07 1.323.729 2.595.644 3.83 0-1.256-1.576-.924-3.153 0-4.732 2.948 3.04 6.214 3.724 9.466 4.507-2.661-2.454-5.543-4.527-6.761-9.465 1.5-1.811 3.269-2.685 5.408-2.253-1.901-1.167-1.65-2.543 0-4.057 2.089 1.104 4.195 1.352 6.31 1.127-2.807-1.68-8.424-4.994 11.269-20.283z"/><path opacity=".27" fill="currentColor" d="M71.278 19.389c.996-.963 1.146-.65.854.285-.982 2.36.353 4.647.797 6.206l-3.871.114c.108-2.271.247-4.794 2.22-6.605z"/></svg>ORG</button>
+          </div>
+        </figure>
+        <div class="workspace-foot"><span id="tool">Eglot · Java</span><span class="hint">Scroll inside the frame to read each buffer ↕</span><a id="expand" href="assets/order-ledger.png">Original screenshot ↗</a></div>
+      </div>
+    </section>
+    <section class="paper" id="modules"><div class="wrap">
+      <div class="section-head"><h2>Inside the workspace</h2><p>Eight modules connect the tools you use throughout a Java project.</p></div>
+      <div class="module-grid">
+        <article class="module"><img src="assets/modules/java.png" width="400" height="400" loading="lazy" alt="Java code in an Eglot buffer"><div><h3>Eglot</h3><p>Jump to Java definitions and references with JDT LS.</p></div></article>
+        <article class="module"><img src="assets/modules/corfu.png" width="400" height="400" loading="lazy" alt="Corfu completion menu showing Java methods at the cursor"><div><h3>Corfu</h3><p>Complete methods and fields at the cursor.</p></div></article>
+        <article class="module"><img src="assets/modules/web.png" width="400" height="400" loading="lazy" alt="A web controller and route mapping in the editor"><div><h3>Frontend</h3><p>Edit controllers alongside HTML and JavaScript.</p></div></article>
+        <article class="module"><img src="assets/modules/verb.png" width="400" height="400" loading="lazy" alt="An HTTP request written in an Org buffer with Verb"><div><h3>Verb</h3><p>Send HTTP requests directly from an Org buffer.</p></div></article>
+        <article class="module"><img src="assets/modules/clutch.png" width="400" height="400" loading="lazy" alt="SQL query and database results in Clutch"><div><h3>Clutch</h3><p>Explore MySQL results and inspect Redis data.</p></div></article>
+        <article class="module"><img src="assets/modules/acp.png" width="400" height="400" loading="lazy" alt="An agent-shell session with an ACP agent"><div><h3>Agent-shell</h3><p>Work with ACP agents inside the editor.</p></div></article>
+        <article class="module"><img src="assets/modules/vterm.png" width="400" height="400" loading="lazy" alt="A project shell running inside a Vterm buffer"><div><h3>Vterm</h3><p>Run project commands in a terminal buffer.</p></div></article>
+        <article class="module"><img src="assets/modules/org.png" width="400" height="400" loading="lazy" alt="An Org-roam note linked to project work"><div><h3>Org-roam</h3><p>Link project notes and keep screenshots with them.</p></div></article>
+      </div>
+    </div></section>
+    <section class="paper examples"><div class="wrap"><h2>From request to result</h2><div class="pair">
+      <figure><a href="assets/verb-http.png"><img src="assets/verb-http.png" width="1600" height="878" alt="Verb request to Open Library beside its JSON response" loading="lazy"></a><figcaption>HTTP · Inspect the JSON beside the request.</figcaption></figure>
+      <figure><a href="assets/clutch-console.png"><img src="assets/clutch-console.png" width="1456" height="853" alt="SQL statement, result grid and value viewer in Clutch" loading="lazy"></a><figcaption>SQL · Open a value directly from the result grid.</figcaption></figure>
+    </div></div></section>
+    <section class="install wrap" id="install"><div><h2>Get Neo Emacs</h2><p>Start with Emacs installed and the two configuration directories available for a fresh setup.</p><a href="https://github.com/vanniuner/neo-emacs#how-to-install">Read the installation guide ↗</a></div>
+      <div class="terminal"><div class="terminal-head">Shell <button type="button" data-copy="install-cmds" hidden>Copy commands</button></div><pre id="install-cmds"><code>git clone --depth 1 https://github.com/doomemacs/doomemacs ~/.config/emacs
+git clone --depth 1 https://github.com/vanniuner/neo-emacs.git ~/.doom.d/
+~/.config/emacs/bin/doom install</code></pre><span role="status" aria-live="polite"></span></div>
+    </section>
+  </main>
+  <footer id="open-source"><div class="wrap"><div><a class="brand" href="#top">Neo Emacs</a><p>v3.1 · MIT License · Built on Doom Emacs</p></div><nav aria-label="Project links"><a href="https://github.com/vanniuner/neo-emacs">Source ↗</a><a href="https://github.com/vanniuner/neo-emacs/issues">Issues</a><a href="https://github.com/vanniuner/neo-emacs/releases">Releases</a></nav></div></footer>
+</body>
+</html>
