@@ -20,18 +20,19 @@ h1,h2 { font-weight:500; letter-spacing:-.058em; line-height:.98; }
 h1 { font-size:clamp(64px,6.8vw,96px); }
 h2 { font-size:clamp(36px,4.2vw,60px); }
 .intro,.section-head,.spread,.install { display:grid; grid-template-columns:1.4fr 1fr; gap:6%; align-items:end; }
-.intro { padding:clamp(44px,6vw,92px) 0 40px; }
+.hero { padding-block:clamp(10px,1.4vw,20px) 0; }
+.intro { padding:clamp(32px,4vw,64px) 0 40px; }
 .intro p,.section-head p,.install p { font-size:clamp(18px,1.5vw,22px); max-width:38ch; }
 .intro p,.install p { color:var(--ink); }
 .button { display:inline-flex; align-items:center; gap:26px; padding:12px 20px; background:var(--ink); color:var(--ground); font-weight:600; margin-top:24px; }
-.workspace { background:var(--panel); padding:14px 14px 0; margin-bottom:clamp(60px,8vw,128px); border-radius:20px; }
+.workspace { background:var(--panel); padding:14px 14px 0; border-radius:20px; }
 [hidden] { display:none!important; }
 button { font:inherit; cursor:pointer; color:inherit; border:0; background:transparent; }
 
 /* ── the Emacs frame mock ───────────────────────────────────────── */
 .buffer { position:relative; overflow:hidden; background:#1a1b26; color:#c0caf5; border:1px solid #3b4261; border-radius:12px; box-shadow:0 26px 48px -34px #0b0d16; }
 .buffer [hidden] { display:none !important; }
-.emacs { display:flex; flex-direction:column; height:669px; overflow:hidden; background:#1a1b26; color:#c0caf5; font:16px/1.38 'JetBrains Mono',ui-monospace,monospace; font-variant-ligatures:none; letter-spacing:0; }
+.emacs { display:flex; flex-direction:column; height:clamp(360px,calc(100svh - 192px),669px); overflow:hidden; background:#1a1b26; color:#c0caf5; font:16px/1.38 'JetBrains Mono',ui-monospace,monospace; font-variant-ligatures:none; letter-spacing:0; }
 .code-body { flex:1; min-height:0; overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain; padding:10px 12px 8px 0; background:#1a1b26; position:relative; }
 .code-body:focus-visible,.result-grid:focus-visible { outline:2px solid #7aa2f7; outline-offset:-3px; }
 .code-body::-webkit-scrollbar,.result-grid::-webkit-scrollbar { width:9px; height:9px; }
@@ -252,7 +253,7 @@ footer p { margin-top:6px; }
   .intro { padding-block:36px 28px; }
   .intro h1 { font-size:clamp(50px,12vw,68px); }
   .intro p { max-width:42ch; }
-  .emacs { height:405px; font-size:10px; }
+  .emacs { height:clamp(300px,calc(100svh - 136px),460px); font-size:10px; }
   .screen-java { font-size:10px; }
   .screen-java .modeline { font-size:8px; }
   .screen-org .modeline { font-size:8px; }

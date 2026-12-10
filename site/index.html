@@ -17,9 +17,6 @@
   </header>
   <main id="main">
     <section class="hero wrap" aria-labelledby="title">
-      <div class="intro"><h1 id="title">Java at home<br>in Emacs.</h1>
-        <div><p>A Doom Emacs workspace for writing Java, querying databases and testing APIs in the same frame.</p><a class="button" href="#install">Install Neo Emacs <span aria-hidden="true">↓</span></a></div>
-      </div>
       <div class="workspace" data-ui>
         <figure class="buffer" aria-label="Emacs workspace preview">
 
@@ -27,7 +24,7 @@
             <div class="code-body" tabindex="0" aria-label="Java buffer, scrollable">
               <div class="cl"><span class="ln">470</span><span class="tx">    <span class="cm">/**</span></span></div>
               <div class="cl"><span class="ln">471</span><span class="tx"><span class="cm">     * Sync an existing ledger row with the submitted form.</span></span></div>
-              <div class="cl"><span class="ln">472</span><span class="tx">    <span class="cm">*/</span></span></div>
+              <div class="cl"><span class="ln">472</span><span class="tx">     <span class="cm">*/</span></span></div>
               <div class="cl"><span class="ln">473</span><span class="tx">    <span class="k">@Override</span></span></div>
               <div class="cl"><span class="ln">474</span><span class="tx">    <span class="k">@Transactional</span>(rollbackFor = <span class="ty">Exception</span>.<span class="k">class</span>)</span></div>
               <div class="cl"><span class="ln">475</span><span class="tx">    <span class="k">public</span> <span class="ty">OrderLedgerVO</span> <span class="fn">syncLedger</span>(<span class="ty">OrderForm</span> <b>form</b>) {</span></div>
@@ -72,36 +69,36 @@
               <div class="cl"><span class="ln">514</span><span class="tx">        } <span class="k">else</span> {</span></div>
               <div class="cl"><span class="ln">515</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setOrderNo</span>(<b>form</b>.<span class="fn">getOrderNo</span>());</span></div>
               <div class="cl"><span class="ln">516</span><span class="tx">        }</span></div>
-              <div class="cl"><span class="ln">517</span><span class="tx"><span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isEmpty</span>(<b>form</b>.<span class="fn">getUuid</span>())) {</span></div>
-              <div class="cl"><span class="ln">518</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUuid</span>(<span class="ty">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>());</span></div>
-              <div class="cl"><span class="ln">519</span><span class="tx">} <span class="k">else</span> {</span></div>
-              <div class="cl"><span class="ln">520</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUuid</span>(<b>form</b>.<span class="fn">getUuid</span>());</span></div>
-              <div class="cl"><span class="ln">521</span><span class="tx">}</span></div>
-              <div class="cl"><span class="ln">522</span><span class="tx"><b>orderLedger</b>.<span class="fn">setOrderNo</span>(<span class="str">"PROCESS_"</span> + <span class="ty">System</span>.<span class="fn">currentTimeMillis</span>());</span></div>
-              <div class="cl"><span class="ln">523</span><span class="tx"><b>orderLedger</b>.<span class="fn">setOrderName</span>(<b>form</b>.<span class="fn">getOrderName</span>());</span></div>
-              <div class="cl"><span class="ln">524</span><span class="tx"><b>orderLedger</b>.<span class="fn">setPlanTime</span>(<span class="k">new</span> <span class="ty">Date</span>(<b>form</b>.<span class="fn">getPlanTime</span>()));</span></div>
-              <div class="cl"><span class="ln">525</span><span class="tx"><b>orderLedger</b>.<span class="fn">setStatus</span>(<span class="ty">OrderStatusEnum</span>.<span class="cn">NOT_STARTED</span>.<span class="fn">getCode</span>());</span></div>
-              <div class="cl"><span class="ln">526</span><span class="tx"><span class="cm">// Unify ticket class: UAV only for now</span></span></div>
-              <div class="cl"><span class="ln">527</span><span class="tx"><b>orderLedger</b>.<span class="fn">setInspectionType</span>(<span class="ty">InspectionTypeEnum</span>.<span class="cn">UAV</span>.<span class="fn">getCode</span>());</span></div>
-              <div class="cl"><span class="ln">528</span><span class="tx"><b>orderLedger</b>.<span class="fn">setDeptId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDeptId</span>());</span></div>
-              <div class="cl"><span class="ln">529</span><span class="tx"><b>orderLedger</b>.<span class="fn">setDeptName</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDepartmentName</span>());</span></div>
-              <div class="cl cur"><span class="ln">530</span><span class="tx"><b>orderLedger</b>.<span class="fn">setTenantId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getTenantId</span>());<i class="caret"></i></span></div>
-              <div class="cl"><span class="ln">531</span><span class="tx"><span class="fn">fillCreator</span>(<b>orderLedger</b>);</span></div>
+              <div class="cl"><span class="ln">517</span><span class="tx">        <span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isEmpty</span>(<b>form</b>.<span class="fn">getUuid</span>())) {</span></div>
+              <div class="cl"><span class="ln">518</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUuid</span>(<span class="ty">UUID</span>.<span class="fn">randomUUID</span>().<span class="fn">toString</span>());</span></div>
+              <div class="cl"><span class="ln">519</span><span class="tx">        } <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">520</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUuid</span>(<b>form</b>.<span class="fn">getUuid</span>());</span></div>
+              <div class="cl"><span class="ln">521</span><span class="tx">        }</span></div>
+              <div class="cl"><span class="ln">522</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setOrderNo</span>(<span class="str">"PROCESS_"</span> + <span class="ty">System</span>.<span class="fn">currentTimeMillis</span>());</span></div>
+              <div class="cl"><span class="ln">523</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setOrderName</span>(<b>form</b>.<span class="fn">getOrderName</span>());</span></div>
+              <div class="cl"><span class="ln">524</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setPlanTime</span>(<span class="k">new</span> <span class="ty">Date</span>(<b>form</b>.<span class="fn">getPlanTime</span>()));</span></div>
+              <div class="cl"><span class="ln">525</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setStatus</span>(<span class="ty">OrderStatusEnum</span>.<span class="cn">NOT_STARTED</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">526</span><span class="tx">        <span class="cm">// Unify ticket class: UAV only for now</span></span></div>
+              <div class="cl"><span class="ln">527</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setInspectionType</span>(<span class="ty">InspectionTypeEnum</span>.<span class="cn">UAV</span>.<span class="fn">getCode</span>());</span></div>
+              <div class="cl"><span class="ln">528</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setDeptId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDeptId</span>());</span></div>
+              <div class="cl"><span class="ln">529</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setDeptName</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getDepartmentName</span>());</span></div>
+              <div class="cl cur"><span class="ln">530</span><span class="tx">        <b>orderLedger</b>.<span class="fn">setTenantId</span>(<span class="ty">UserContextUtil</span>.<span class="fn">getCurrentUser</span>().<span class="fn">getTenantId</span>());<i class="caret"></i></span></div>
+              <div class="cl"><span class="ln">531</span><span class="tx">        <span class="fn">fillCreator</span>(<b>orderLedger</b>);</span></div>
               <div class="cl"><span class="ln">532</span><span class="tx"> </span></div>
-              <div class="cl"><span class="ln">533</span><span class="tx"><span class="cm">// Executor details</span></span></div>
-              <div class="cl"><span class="ln">534</span><span class="tx"><span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isNotBlank</span>(<b>form</b>.<span class="fn">getExecutorId</span>()) &amp;&amp; <b>form</b>.<span class="fn">getExecutorId</span>().<span class="fn">length</span>() &gt; <span class="num">10</span>) {</span></div>
-              <div class="cl"><span class="ln">535</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
-              <div class="cl"><span class="ln">536</span><span class="tx">    <span class="ty">AccountVO</span> detailByPhone = <b>accountService</b>.<span class="fn">detailByPhone</span>(<b>form</b>.<span class="fn">getExecutorId</span>());</span></div>
-              <div class="cl"><span class="ln">537</span><span class="tx">    <span class="k">if</span> (detailByPhone == <span class="k">null</span>) {</span></div>
-              <div class="cl"><span class="ln">538</span><span class="tx">        <span class="k">throw</span> <span class="k">new</span> <span class="ty">Exception</span>(<span class="str">"User not found"</span> + <b>form</b>.<span class="fn">getExecutorId</span>() + <span class="str">","</span>);</span></div>
-              <div class="cl"><span class="ln">539</span><span class="tx">    }</span></div>
+              <div class="cl"><span class="ln">533</span><span class="tx">        <span class="cm">// Executor details</span></span></div>
+              <div class="cl"><span class="ln">534</span><span class="tx">        <span class="k">if</span> (<span class="ty">StringUtils</span>.<span class="fn">isNotBlank</span>(<b>form</b>.<span class="fn">getExecutorId</span>()) &amp;&amp; <b>form</b>.<span class="fn">getExecutorId</span>().<span class="fn">length</span>() &gt; <span class="num">10</span>) {</span></div>
+              <div class="cl"><span class="ln">535</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
+              <div class="cl"><span class="ln">536</span><span class="tx">            <span class="ty">AccountVO</span> detailByPhone = <b>accountService</b>.<span class="fn">detailByPhone</span>(<b>form</b>.<span class="fn">getExecutorId</span>());</span></div>
+              <div class="cl"><span class="ln">537</span><span class="tx">            <span class="k">if</span> (detailByPhone == <span class="k">null</span>) {</span></div>
+              <div class="cl"><span class="ln">538</span><span class="tx">                <span class="k">throw</span> <span class="k">new</span> <span class="ty">Exception</span>(<span class="str">"User not found"</span> + <b>form</b>.<span class="fn">getExecutorId</span>() + <span class="str">","</span>);</span></div>
+              <div class="cl"><span class="ln">539</span><span class="tx">            }</span></div>
               <div class="cl"><span class="ln">540</span><span class="tx"> </span></div>
-              <div class="cl"><span class="ln">541</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(detailByPhone.<span class="fn">getId</span>());</span></div>
-              <div class="cl"><span class="ln">542</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserName</span>(detailByPhone.<span class="fn">getUserName</span>());</span></div>
-              <div class="cl"><span class="ln">543</span><span class="tx">} <span class="k">else</span> {</span></div>
-              <div class="cl"><span class="ln">544</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
-              <div class="cl"><span class="ln">545</span><span class="tx">    <b>orderLedger</b>.<span class="fn">setUserName</span>(<b>form</b>.<span class="fn">getExecutorName</span>());</span></div>
-              <div class="cl"><span class="ln">546</span><span class="tx">}</span></div>
+              <div class="cl"><span class="ln">541</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUserId</span>(detailByPhone.<span class="fn">getId</span>());</span></div>
+              <div class="cl"><span class="ln">542</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUserName</span>(detailByPhone.<span class="fn">getUserName</span>());</span></div>
+              <div class="cl"><span class="ln">543</span><span class="tx">        } <span class="k">else</span> {</span></div>
+              <div class="cl"><span class="ln">544</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUserId</span>(<span class="ty">Long</span>.<span class="fn">valueOf</span>(<b>form</b>.<span class="fn">getExecutorId</span>()));</span></div>
+              <div class="cl"><span class="ln">545</span><span class="tx">            <b>orderLedger</b>.<span class="fn">setUserName</span>(<b>form</b>.<span class="fn">getExecutorName</span>());</span></div>
+              <div class="cl"><span class="ln">546</span><span class="tx">        }</span></div>
               <div class="cl"><span class="ln">547</span><span class="tx"> </span></div>
               <div class="cl"><span class="ln">548</span><span class="tx">        <b>orderLedgerMapper</b>.<span class="fn">insert</span>(<b>orderLedger</b>);</span></div>
               <div class="cl"><span class="ln">549</span><span class="tx">        log.<span class="fn">info</span>(<span class="str">"Created ledger {} for {}"</span>, <b>orderLedger</b>.<span class="fn">getOrderNo</span>(), <b>orderLedger</b>.<span class="fn">getUserId</span>());</span></div>
@@ -510,6 +507,9 @@
           </div>
         </figure>
         <div class="workspace-foot"><span id="tool">Eglot · Java</span><span class="hint">Scroll inside the frame to read each buffer ↕</span><a id="expand" href="assets/order-ledger.png">Original screenshot ↗</a></div>
+      </div>
+      <div class="intro"><h1 id="title">Java at home<br>in Emacs.</h1>
+        <div><p>A Doom Emacs workspace for writing Java, querying databases and testing APIs in the same frame.</p><a class="button" href="#install">Install Neo Emacs <span aria-hidden="true">↓</span></a></div>
       </div>
     </section>
     <section class="paper" id="modules"><div class="wrap">
