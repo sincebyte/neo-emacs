@@ -1,4 +1,5 @@
 #+HTML_HEAD: <script src  = "https://cdn.minexiot.com/file/ems/scroll.js"></script>
+#+HTML_HEAD: <style>body, table, td, th, a, p, h1, h2, h3 { font-family: -apple-system, "PingFang SC", "Helvetica Neue", Arial, "Hack Nerd Font", "Hack Nerd Font Mono", "Symbols Nerd Font Mono", sans-serif; }</style>
 #+OPTIONS: prop:nil timestamp:t \n:t ^:nil f:t toc:t author:t num:t H:2
 #+STARTUP: shrink
 #+LATEX_COMPILER: xelatex
