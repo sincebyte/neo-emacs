@@ -556,6 +556,15 @@ displaying a new buffer in the selected window."
 (add-to-list 'load-path "/path/to/clutch")
 (require 'clutch)
 
+;; 内网 MySQL（10.100.10.102:3306，8.0.25）服务端用的是首次启动自动生成的证书，
+;; CN 是 "MySQL_Server_8.0.25_Auto_Generated_CA_Certificate"，且我们按 IP 连接，
+;; 主机名校验也不可能通过。mysql.el 的 `mysql-tls-verify-server' 默认为 t，
+;; 会同时对证书链和主机名做校验，握手必然失败。
+;; 而 8.0 默认的 caching_sha2_password 在明文连接下无法完成 full authentication，
+;; mysql.el 会自动改用 TLS 重连，所以不能靠 `:ssl-mode disabled' 绕过。
+;; 内网自签场景下关掉服务端证书校验即可（仍使用加密链路，只是不验证对端身份）。
+(setq mysql-tls-verify-server nil)
+
 (when (eq system-type 'darwin)
   (defun my/refocus-emacs ()
     (ignore-errors
